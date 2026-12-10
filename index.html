@@ -74,6 +74,21 @@ body.warm{--veil:linear-gradient(125deg,#fff3eb8a,#f6d4b68c);--glass:#fff0e4c7;-
 .track,.timing-lane{background:#190f26a9;border:1px solid var(--glass-line)}
 .top-actions{align-items:center}
 @media(max-width:480px){.brand-logo{width:35px;height:35px}.top .brand{gap:5px;font-size:1.12rem}.top-actions{gap:4px}.top-actions .ghost{font-size:.78rem}.art-label,.art-foot{backdrop-filter:blur(8px)}}
+.art[data-stage="4"] canvas{object-fit:fill}
+.thread-handle.route-end{width:46px;height:46px;min-height:0;padding:0;border:3px solid #fff1e0;background:var(--swatch);box-shadow:0 0 0 4px #372843,0 0 24px var(--swatch);cursor:grab;z-index:2}
+.thread-handle.route-end:active{cursor:grabbing}
+.route-gate{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);width:42px;aspect-ratio:1;border:2px dashed #ffead1;border-radius:50%;background:#251c34cf;color:#fff6ec;font-weight:800;opacity:.74}
+.route-gate.next{border-style:solid;opacity:1;animation:gate-glow 1.45s ease-in-out infinite alternate;box-shadow:0 0 16px #ffd48b9e}
+@keyframes gate-glow{from{box-shadow:0 0 9px #ffd48b66}to{box-shadow:0 0 22px #ffd48bbd}}
+.route-gate.passed{border-style:solid;opacity:1;background:#344849}
+.route-note{margin-top:13px;min-height:1.6em;color:var(--muted)}
+body.report{--bg:#e8edf4;--surface:#f7f9fd;--line:#b5c0d1;--text:#1e2b3e;--muted:#3c4e65;--quiet:#485b74;--accent:#354c80;--button:#354b77;--ink:#f7faff;--veil:linear-gradient(135deg,#eef3fbd9,#d1daeadc);--glass:#f6f9ffbd;--glass-inner:#fff8;--glass-line:#fff;--glass-shadow:#3f56842c}
+body.report .track{background:#b6c3d87d}
+body.report .art{border-color:#f7fbff;background:radial-gradient(ellipse at 50% 42%,#f9fbff,#cdd8e8)}
+body.report .art::before{background:radial-gradient(#768cad63 .8px,transparent .8px);background-size:18px 18px;opacity:.65}
+body.report .art-label,body.report .art-foot{--glass:#f5f9ffe6;--glass-line:#fff;color:#2e405c;text-shadow:none}
+body.report .art-foot{display:none}
+@media(max-width:480px){.route-gate{width:34px}.thread-handle.route-end{width:36px;height:36px}}
 </style>
 </head>
 <body>
@@ -125,6 +140,11 @@ const reflections = {
 const stages = ['선택','엮기','부수기','발견','풀기','기록'];
 const measures = [['intensity','스트레스 강도'],['frequency','발생 빈도'],['impact','일상에 미치는 영향']];
 const maxDamage = 400;
+const threadRoutes = [
+  [[328,278],[472,199],[530,351]], [[312,282],[166,186],[110,334]],
+  [[334,322],[455,413],[540,285]], [[284,302],[168,367],[106,238]],
+  [[316,254],[381,142],[511,235]], [[298,324],[246,421],[129,300]]
+];
 const normalDamage = 4;
 const perfectDamage = 5;
 const figureFrame = { x:156, y:92, size:328 };
@@ -144,6 +164,7 @@ let pieces = [];
 const tintedFigure = document.createElement('canvas');
 tintedFigure.width = tintedFigure.height = 512;
 let drag = null;
+let route = null;
 
 function reset(focus = true) {
   state = { stage:0, selected:new Set(), intensity:5, frequency:5, impact:5, before:5, after:5,
@@ -174,6 +195,9 @@ function action(id, text, disabled = false) {
 function show(stage, focus = true) {
   state.stage = stage;
   document.body.classList.toggle('warm', stage >= 4);
+  document.body.classList.toggle('report', stage === 5);
+  route = null;
+  drag = null;
   get('restart').hidden = stage === 0;
   get('strike').hidden = stage !== 2;
   get('strike').disabled = false;
@@ -224,17 +248,27 @@ function show(stage, focus = true) {
 
 function renderReflection() {
   const item = state.threads[state.answered];
-  panel.innerHTML = intro('한 가닥씩 풀어 보기',item ? '실을 끌거나 버튼을 눌러 한 가닥씩 풀어 보세요. 질문이 나오면 그 감정이 내가 겪은 일과 어떻게 이어지는지 떠올려 보세요.' : '실이 느슨해졌어요. 내가 느낀 감정과 필요한 것을 떠올리면서, 지금 이 순간의 긴장감을 남겨 보세요.') +
+  panel.innerHTML = intro('한 가닥씩 풀어 보기',item ? '빛나는 실 끝을 잡고 번호가 붙은 고리를 순서대로 통과하세요. 고리 사이에서 놓아도 마지막 고리부터 이어갈 수 있어요.' : '실이 느슨해졌어요. 내가 느낀 감정과 필요한 것을 떠올리면서, 지금 이 순간의 긴장감을 남겨 보세요.') +
     (item ? `<p class="compact" aria-live="polite">풀어낸 실 ${state.answered} / ${state.threads.length}</p>` + (state.pending ?
-      `<div class="prompt"><p class="reflection-heading">${item.name}</p><p>${reflections[item.name][0]}</p><div class="actions">${action('keep','마음에 남기기')}<button type="button" class="ghost" id="skip">건너뛰기</button></div></div>` : `<div class="actions">${action('untie',`${item.name} 실 풀기`)}</div>`) : range('after','지금 이 순간의 긴장감') + `<div class="actions">${action('next','내 마음 기록 보기')}</div>`);
+      `<div class="prompt"><p class="reflection-heading">${item.name}</p><p>${reflections[item.name][0]}</p><div class="actions">${action('keep','마음에 남기기')}<button type="button" class="ghost" id="skip">건너뛰기</button></div></div>` : `<div class="prompt"><p class="reflection-heading">${item.name}</p><p id="route-note" class="route-note" role="status">첫 번째 고리로 실 끝을 끌어 보세요.</p><p id="route-keys" class="compact">키보드로는 실 끝에 포커스한 뒤 방향키로 움직일 수 있어요.</p><button type="button" class="ghost" id="focus-thread">실 끝으로 이동</button></div>`) : range('after','지금 이 순간의 긴장감') + `<div class="actions">${action('next','내 마음 기록 보기')}</div>`);
 
+  route = null;
   handles.hidden = !item || state.pending;
-  handles.innerHTML = handles.hidden ? '' : `<button type="button" class="thread-handle" style="--swatch:${item.color};left:72%;top:56%" aria-label="${item.name} 실 풀기">${item.name}</button>`;
+  handles.replaceChildren();
+  if (handles.hidden) return;
+  const points = threadRoutes[state.answered % threadRoutes.length];
+  route = {points,gate:0,point:points[0],color:item.color};
+  handles.innerHTML = points.slice(1).map((point,i)=>`<span class="route-gate ${i===0?'next':''}" style="${routePosition(point)}" aria-hidden="true">${i+1}</span>`).join('')+
+    `<button type="button" id="thread-end" class="thread-handle route-end" style="--swatch:${item.color};${routePosition(points[0])}" aria-label="${item.name} 실 끝" aria-describedby="route-keys"></button>`;
+}
+
+function routePosition([x,y]) {
+  return `left:${x/640*100}%;top:${y/600*100}%`;
 }
 
 function updateArtLabels() {
   const colors = palette();
-  const info = state.stage === 2 ? '클릭 · 터치' : state.stage === 4 ? '드래그 · 누르기' : '';
+  const info = state.stage === 2 ? '클릭 · 터치' : state.stage === 4 && route ? '고리를 순서대로 통과' : '';
   get('art-foot').innerHTML = colors.map(color=>`<i class="swatch" style="--swatch:${color}" aria-hidden="true"></i>`).join('') + `<span>${info}</span>`;
 }
 
@@ -268,7 +302,7 @@ function untie() {
   renderReflection();
   updateArtLabels();
   paint();
-  get('keep').focus();
+  get('keep').focus({preventScroll:false});
   AudioEngine.effect('untie');
 }
 
@@ -278,8 +312,9 @@ function answer(keep) {
   state.pending = false;
   state.answered++;
   renderReflection();
+  updateArtLabels();
   paint();
-  (get('untie') || get('after')).focus();
+  (get('thread-end') || get('after')).focus();
 }
 
 function hit(event) {
@@ -346,7 +381,7 @@ panel.addEventListener('click',event=>{
   } else if (button.dataset.stage) show(Number(button.dataset.stage));
   else if (button.id === 'next') advance();
   else if (button.id === 'hit') hit(event);
-  else if (button.id === 'untie') untie();
+  else if (button.id === 'focus-thread') get('thread-end').focus();
   else if (button.id === 'keep' || button.id === 'skip') answer(button.id === 'keep');
   else if (button.id === 'again') reset();
   else if (button.id === 'save') saveReport();
@@ -374,30 +409,59 @@ soundButton.addEventListener('click',async()=>{
 });
 document.addEventListener('click',event=>{
   const button = event.target.closest('button');
-  if (button && !['sound','strike','hit','untie'].includes(button.id) && !button.classList.contains('thread-handle')) AudioEngine.effect('click');
+  if (button && !['sound','strike','hit','thread-end'].includes(button.id)) AudioEngine.effect('click');
 },true);
 
-handles.addEventListener('click',event=>{ if (event.target.closest('button')) untie(); });
 handles.addEventListener('pointerdown',event=>{
-  const button = event.target.closest('button');
-  if (!button || event.button !== 0) return;
-  drag = { id:event.pointerId, x:event.clientX, y:event.clientY, button };
+  const button = event.target.closest('#thread-end');
+  if (!route || !button || drag || event.button !== 0) return;
+  drag = event.pointerId;
   button.setPointerCapture(event.pointerId);
 });
 handles.addEventListener('pointermove',event=>{
-  if (!drag || drag.id !== event.pointerId) return;
-  const x = event.clientX-drag.x;
-  const y = event.clientY-drag.y;
-  if (Math.hypot(x,y) >= 47) untie();
-  else drag.button.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+  if (drag !== event.pointerId) return;
+  const rect = handles.getBoundingClientRect();
+  moveThread([(event.clientX-rect.left)/rect.width*640,(event.clientY-rect.top)/rect.height*600]);
 });
 function endDrag(event) {
-  if (!drag || drag.id !== event.pointerId) return;
-  drag.button.style.transform = '';
+  if (drag !== event.pointerId) return;
   drag = null;
+  placeThread(route.points[route.gate]);
+  paint();
 }
 handles.addEventListener('pointerup',endDrag);
 handles.addEventListener('pointercancel',endDrag);
+handles.addEventListener('lostpointercapture',endDrag);
+handles.addEventListener('keydown',event=>{
+  const offsets = {ArrowLeft:[-18,0],ArrowRight:[18,0],ArrowUp:[0,-18],ArrowDown:[0,18]};
+  const offset = offsets[event.key];
+  if (!route || event.target.id !== 'thread-end' || !offset) return;
+  event.preventDefault();
+  moveThread(route.point.map((value,i)=>value+offset[i]));
+});
+
+function placeThread(point) {
+  route.point = [Math.max(35,Math.min(605,point[0])),Math.max(75,Math.min(525,point[1]))];
+  const tip = get('thread-end');
+  tip.style.left = route.point[0]/640*100+'%';
+  tip.style.top = route.point[1]/600*100+'%';
+}
+
+function moveThread(point) {
+  const target = route.points[route.gate+1];
+  placeThread(point);
+  if (Math.hypot(route.point[0]-target[0],route.point[1]-target[1]) <= 28) {
+    route.gate++;
+    if (route.gate === route.points.length-1) { untie(); return; }
+    const gates = handles.querySelectorAll('.route-gate');
+    gates[0].classList.replace('next','passed');
+    gates[0].textContent = '✓';
+    gates[1].classList.add('next');
+    get('route-note').textContent = '첫 고리를 통과했어요. 두 번째 고리까지 실을 끌어 보세요.';
+    AudioEngine.effect('click');
+  }
+  paint();
+}
 
 function random(seed) {
   let value = seed;
@@ -573,25 +637,70 @@ function drawPerson() {
   ctx.restore();
 }
 
+const looseCurves = [
+  [[-160,18],[-81,-111,-1,113,76,7],[111,-43,142,-37,178,-21]],
+  [[-135,44],[-106,-55,-17,-75,20,-18],[52,35,-39,62,-42,15],[-45,-27,63,-39,153,9]],
+  [[-158,-21],[-110,-4,-82,55,-43,25],[-7,-5,12,-38,46,-23],[77,-7,109,45,160,8]],
+  [[-149,24],[-90,64,-76,-58,-11,-47],[43,-36,51,41,92,45],[124,48,135,18,151,-20]],
+  [[-114,41],[-149,-2,-68,-62,0,-49],[77,-34,33,45,-19,31],[-77,16,44,-38,157,16]],
+  [[-155,-18],[-122,-67,-36,-34,0,6],[46,55,106,52,151,1]]
+];
+const resultColors = ['#a84260','#315c99','#8a5807','#754da5','#327151','#545f74'];
+
 function drawLoose(target = ctx) {
-  const colors = state.threads.length ? state.threads.map(thread=>thread.color) : palette();
-  const revealed = state.stage === 3;
-  const free = state.stage === 5 ? 1 : (state.answered + Number(state.pending))/Math.max(1,state.threads.length);
+  const count = state.answered+Number(state.pending);
+  const report = state.stage === 5;
   target.save();
   target.lineCap = 'round';
-  for (let i=0;i<36;i++) {
-    const y = 300+(i-17.5)*(1.5+free*2.7);
-    const spread = 110 + free*117;
-    target.strokeStyle = colors[i%colors.length];
-    target.globalAlpha = revealed ? .34 : .59;
-    target.lineWidth = i%5 === 0 ? 2.1 : 1;
-    target.beginPath();
-    target.moveTo(320-spread,y+59+Math.sin(i)*11);
-    target.bezierCurveTo(205,y-142+free*185,237,y+122-free*118,327,y+15);
-    target.bezierCurveTo(411,y-69+free*52,362+free*142,y-99,320+spread,y+Math.cos(i)*10);
-    target.stroke();
+  for (let i=0;i<count;i++) {
+    const thread = state.threads[i];
+    const [start,...sections] = looseCurves[i%looseCurves.length];
+    const y = report ? 300+(i-(count-1)/2)*Math.min(99,282/Math.max(1,count-1)) : 461+(i%2)*34;
+    target.save();
+    target.translate(report ? 320 : 133+i*75,y);
+    target.rotate(report ? [-.09,.07,-.14,.13,-.06,.12][i%6] : [-.24,.18,-.17,.24,-.09,.16][i%6]);
+    target.scale(report ? 1.13 : .34,report ? .83 : .28);
+    target.strokeStyle = report ? resultColors[categories.findIndex(item=>item.color===thread.color)] : thread.color;
+    for (let strand=-2;strand<=2;strand++) {
+      target.beginPath();
+      target.moveTo(start[0],start[1]+strand*1.4);
+      sections.forEach(([a,b,c,d,e,f])=>target.bezierCurveTo(a,b+strand*3,c,d-strand*2,e,f+strand*1.4));
+      target.globalAlpha = strand === 0 ? .92 : .48;
+      target.lineWidth = strand === 0 ? 3.4 : 1.8;
+      target.stroke();
+    }
+    target.restore();
   }
   target.restore();
+}
+
+function drawThreadRoute() {
+  if (!route) return;
+  const [anchor,...gates] = route.points;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(...anchor);
+  gates.forEach(point=>ctx.lineTo(...point));
+  ctx.setLineDash([5,9]);
+  ctx.strokeStyle = '#fff8e79c';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(...anchor);
+  gates.slice(0,route.gate).forEach(point=>ctx.lineTo(...point));
+  const origin = route.points[route.gate];
+  const [x,y] = route.point;
+  ctx.quadraticCurveTo((origin[0]+x)/2,(origin[1]+y)/2+22,x,y);
+  ctx.strokeStyle = '#291b35';
+  ctx.lineWidth = 9;
+  ctx.stroke();
+  ctx.strokeStyle = route.color;
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  ctx.restore();
 }
 
 function burst(x,y,perfect) {
@@ -611,6 +720,7 @@ function paint(now = performance.now()) {
   drawGuide();
   if (state.stage < 5) drawWovenFigure();
   if (state.stage >= 4) drawLoose();
+  drawThreadRoute();
   drawShards(now);
   particles = particles.filter(particle=>now-particle.born<560);
   ctx.save();
@@ -632,23 +742,23 @@ function saveReport() {
   card.width = 1000;
   card.height = 820;
   const c = card.getContext('2d');
-  c.fillStyle = '#f4ebe0';
+  c.fillStyle = '#e8edf4';
   c.fillRect(0,0,card.width,card.height);
-  c.fillStyle = '#33241b';
+  c.fillStyle = '#1e2b3e';
   c.font = '25px NeoDunggeunmo, monospace';
   c.fillText('UNLOOP',70,75);
   c.font = '43px NeoDunggeunmo, monospace';
   c.fillText('나의 마음 기록',70,145);
   const score = Math.round((state.intensity+state.frequency+state.impact)*100/30);
   c.font = 'bold 46px Georgia, serif';
-  c.fillStyle = '#9b451f';
+  c.fillStyle = '#354c80';
   c.fillText(`${score} / 100`,70,215);
   c.save();
-  c.translate(65,-20);
-  c.scale(1.36,1.36);
+  c.translate(65,149);
+  c.scale(1.36,.85);
   drawLoose(c);
   c.restore();
-  c.fillStyle = '#33241b';
+  c.fillStyle = '#1e2b3e';
   c.font = '24px "Pretendard Variable", sans-serif';
   const topics = [...state.selected].map(index=>categories[index].name).join(' · ');
   c.fillText(topics,70,575,860);
@@ -656,7 +766,7 @@ function saveReport() {
   c.fillText(`긴장감  체험 전 ${state.before}/10   체험 후 ${state.after}/10`,70,677);
   if (state.feelings.length) c.fillText(state.feelings.join(' · '),70,727,860);
   c.font = '19px "Pretendard Variable", sans-serif';
-  c.fillStyle = '#614b3b';
+  c.fillStyle = '#3c4e65';
   c.fillText('체험용 자가 응답 기록',70,775);
   const link = document.createElement('a');
   link.download = 'unloop-record.png';
