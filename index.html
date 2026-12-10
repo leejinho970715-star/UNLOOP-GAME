@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#170e20">
+<meta name="description" content="색실을 엮고, 부수고, 풀어 보며 내 마음에 남은 감정을 알아차리는 게임.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="UNLOOP">
+<meta property="og:title" content="UNLOOP · 마음의 매듭">
+<meta property="og:description" content="색실을 엮고, 부수고, 풀어 보며 내 마음에 남은 감정을 알아차리는 게임.">
+<meta property="og:url" content="https://leejinho970715-star.github.io/UNLOOP-GAME/">
+<meta property="og:image" content="https://leejinho970715-star.github.io/UNLOOP-GAME/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="여러 색의 실과 웅크린 실 인형이 들어간 UNLOOP 마음의 매듭 표지">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>UNLOOP · 마음의 매듭</title>
+<style>
+@font-face{font-family:'NeoDunggeunmo';src:url('fonts/NeoDunggeunmo.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:'Pretendard Variable';src:url('fonts/PretendardVariable.woff2') format('woff2');font-style:normal;font-weight:45 920;font-display:swap}
+:root{color-scheme:dark;--bg:#191714;--surface:#211e19;--line:#40372c;--text:#f7eddf;--muted:#c2b2a0;--quiet:#aa9782;--accent:#f2af7a;--button:#f3b685;--ink:#28190f;font:16px/1.55 'Pretendard Variable','Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);min-height:100vh}button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.48}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:4px}button{touch-action:manipulation}.frame{width:min(1320px,100% - 72px);margin:auto}.top{height:83px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:13px;font:700 20px/1 Georgia,serif;letter-spacing:.12em}.emblem{width:27px;height:27px;position:relative;display:inline-block}.emblem:before,.emblem:after{content:'';position:absolute;width:18px;height:11px;top:7px;border:1.5px solid var(--accent);border-radius:50%;transform:rotate(-43deg);left:0}.emblem:after{transform:rotate(43deg);left:7px}.ghost{background:none;border:1px solid var(--line);border-radius:8px;color:var(--muted);padding:8px 13px;font-size:.875rem}.ghost:hover{color:var(--text);border-color:var(--quiet)}.top-actions{display:flex;gap:8px}.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:25px 0 32px;padding:0;list-style:none;color:var(--quiet);font-size:.875rem}.steps li{display:flex;align-items:center;gap:8px;padding-top:10px;border-top:2px solid var(--line)}.steps li[aria-current]{color:var(--accent);border-color:var(--accent);font-weight:bold}.steps li.done{color:var(--muted);border-color:var(--quiet)}.steps span{font:12px ui-monospace,monospace}.layout{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(28px,5vw,78px);align-items:center}.panel{min-width:0;padding:12px 0}.eyebrow{margin:0 0 8px;color:var(--accent);font:600 .875rem ui-monospace,monospace;letter-spacing:.14em}.heading{font-family:Georgia,'Batang',serif;font-size:clamp(2.35rem,4.5vw,4.5rem);letter-spacing:-.07em;line-height:1.1;margin:0 0 17px}.intro{color:var(--muted);margin:0 0 25px;max-width:37rem;word-break:keep-all}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.choice{--swatch:#f4ac7d;min-height:51px;text-align:left;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:9px;display:flex;align-items:center;gap:10px;padding:9px 12px;font-size:.925rem;line-height:1.3;word-break:keep-all}.choice:hover{border-color:var(--quiet)}.choice[aria-pressed=true]{border-color:var(--swatch);background:color-mix(in srgb,var(--surface),var(--swatch) 10%)}.swatch{flex:0 0 13px;height:13px;border-radius:50%;background:var(--swatch);box-shadow:0 0 12px color-mix(in srgb,var(--swatch),transparent 60%)}.check{margin-left:auto;color:var(--swatch);visibility:hidden}.choice[aria-pressed=true] .check{visibility:visible}.primary{padding:13px 22px;min-height:50px;border:0;border-radius:8px;background:var(--button);color:var(--ink);font-weight:800}.primary:hover:not(:disabled){filter:brightness(1.1)}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.actions .primary{flex:1}.actions .ghost{min-height:50px}.art{position:relative;isolation:isolate;aspect-ratio:1.06;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 46%,#302218,#1d1a16 64%);border:1px solid var(--line);border-radius:16px}.art:before{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#e5b78d28 .65px,transparent .65px);background-size:17px 17px;mask-image:radial-gradient(#000,transparent 78%)}canvas{width:100%;height:100%;display:block;position:relative}.art-label,.art-foot{position:absolute;pointer-events:none;color:var(--muted);font:.85rem ui-monospace,monospace;letter-spacing:.08em;margin:0}.art-label{top:20px;left:21px}.art-foot{bottom:20px;left:21px;right:21px;display:flex;align-items:center;gap:7px}.art-foot span:last-child{margin-left:auto}.canvas-button{position:absolute;inset:45px 0 40px;background:none;border:0;border-radius:15px;color:transparent}.canvas-button:focus-visible{outline-offset:-6px}.canvas-button[hidden],.handles[hidden]{display:none}.handles{position:absolute;inset:0;pointer-events:none}.thread-handle{pointer-events:auto;touch-action:none;position:absolute;transform:translate(-50%,-50%);min-height:44px;max-width:45%;padding:6px 10px;border-radius:25px;border:1px solid var(--swatch);background:var(--surface);color:var(--text);font-size:.88rem;font-weight:700;white-space:nowrap}.thread-handle:active{cursor:grabbing}.range{margin:0 0 13px}.range label{display:flex;justify-content:space-between;align-items:center;gap:9px;font-size:.925rem}.range output{color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}.range input{display:block;width:100%;height:23px;margin:1px 0 0;accent-color:var(--accent);cursor:pointer}.range:last-child{margin-bottom:0}.stats{display:flex;gap:10px}.stat{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 13px;color:var(--muted);font-size:.875rem}.stat strong{display:block;color:var(--text);font:700 1.65rem Georgia,serif;margin-top:2px}.track{height:8px;background:var(--line);overflow:hidden;border-radius:100px;margin-top:14px}.track span{display:block;height:100%;border-radius:inherit;background:var(--accent);transition:width .2s}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:13px 0}.chip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--muted);font-size:.875rem}.prompt{padding:14px;border:1px solid var(--line);border-radius:9px;background:var(--surface);margin:12px 0}.prompt p{margin:0 0 10px;word-break:keep-all}.prompt .actions{margin:0}.reflection-heading{font-weight:bold;color:var(--accent);margin-bottom:5px!important}.compact{font-size:.875rem;color:var(--muted);margin:10px 0 0}.score{font:700 3.5rem/1 Georgia,serif;color:var(--accent);margin:5px 0 12px}.score small{font:inherit;font-size:1.45rem;color:var(--muted)}.report-label{margin:0;font-size:.9rem;color:var(--muted)}.report-bars{display:grid;gap:5px;margin:14px 0}.report-bar{display:grid;grid-template-columns:8.5em 1fr 3em;align-items:center;gap:7px;color:var(--muted);font-size:.875rem}.report-bar .track{margin:0;height:5px}.report-bar strong{text-align:right;color:var(--text)}.footer{display:flex;justify-content:space-between;gap:10px;margin:27px 0 0;padding:12px 0 18px;border-top:1px solid var(--line);font-size:.875rem;color:var(--quiet)}.warm{color-scheme:light;--bg:#f4ebe0;--surface:#f9f1e8;--line:#d7c5b2;--text:#33241b;--muted:#614b3b;--quiet:#745d49;--accent:#9b451f;--button:#8b3e1e;--ink:#fff5eb}.warm .art{background:radial-gradient(ellipse at 50% 46%,#fff7eb,#ecddca 78%)}.warm .art:before{background-image:radial-gradient(#8e613632 .65px,transparent .65px)}.warm .choice .swatch,.warm .art-foot .swatch{box-shadow:none}.art.impact{animation:impact .22s ease-out}@keyframes impact{25%{transform:translateX(-3px)}55%{transform:translateX(3px)}}
+@media(max-width:850px){.frame{width:min(100% - 36px,700px)}.top{height:62px}.steps{margin:18px 0 20px;gap:7px}.layout{grid-template-columns:1fr;gap:14px}.panel{padding:0}.art{width:100%;max-height:480px;aspect-ratio:1.26}.art.active{grid-row:1}.heading{font-size:clamp(2.3rem,8vw,3.8rem)}.footer{margin-top:18px}.intro{margin-bottom:17px}}@media(max-width:480px){.steps{font-size:.76rem;text-align:center}.steps li{justify-content:center}.steps span{display:none}.brand{font-size:1rem;gap:7px}.top-actions{gap:5px}.ghost{padding:7px 8px}.art-label,.art-foot{font-size:.73rem;left:12px}.art-label{top:12px}.art-foot{bottom:12px;right:12px}.art.active{min-height:250px}.intro{font-size:.95rem}.thread-handle{padding:5px 8px}.footer{font-size:.8rem}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.art{aspect-ratio:1;background:#180e20 url('weaving-chamber.png') center/cover no-repeat;border-color:#846244;box-shadow:0 23px 65px #120a17b3,inset 0 0 0 4px #16101bcc}
+.art canvas{object-fit:contain}
+.art::before{mask-image:none;background:linear-gradient(#110a18bd 0%,transparent 21%,transparent 78%,#110a18d9 100%);z-index:0}
+.art-label,.art-foot{color:#f5dfca;text-shadow:0 2px 5px #170a14;font-weight:700}
+.art-label{padding:6px 11px;border:1px solid #f1bc8a64;background:#1b101bdc;border-radius:4px}
+.art-foot{padding:7px 10px;background:#1b101bdc;border:1px solid #f1bc8a54;border-radius:4px}
+.warm .art{background:linear-gradient(#120a18 0%,#5b3751 55%,#37232e 100%)}
+.warm .art::before{background:linear-gradient(#341e2980,#f4a86825),url('weaving-chamber.png') center/cover;opacity:.72}
+.top{border-color:#ae855651}.top .brand{font-size:clamp(1.25rem,2.7vw,1.8rem);letter-spacing:.15em}
+.heading,.top .brand{font-family:'NeoDunggeunmo','Malgun Gothic',monospace;font-weight:400}
+.heading{letter-spacing:-.025em;line-height:1.13;word-break:keep-all}
+.art-label,.art-foot{font-family:'Pretendard Variable','Malgun Gothic',sans-serif}
+body:not(.warm){--bg:#151019;--surface:#211826;--line:#493548;--text:#fff1df;--muted:#d1bccc;--quiet:#aa93a7;--accent:#ffc08a;--button:#ffc997;background:radial-gradient(ellipse at 74% 44%,#312039 0%,#19111e 54%,#120e17 100%)}
+.choice{min-height:57px;background:linear-gradient(145deg,color-mix(in srgb,var(--surface),var(--swatch) 9%),var(--surface));border-radius:7px}
+.choice .swatch{height:17px;flex-basis:17px;background:repeating-linear-gradient(140deg,var(--swatch) 0 2px,color-mix(in srgb,var(--swatch),#392131 35%) 2px 4px)}
+.primary{box-shadow:inset 0 1px #fff4d540,inset 0 -3px #54153647;border-radius:6px}
+.timing{position:absolute;left:18%;right:18%;bottom:65px;pointer-events:none}
+.timing-help{margin:11px 0 0;font-size:.875rem;color:var(--muted)}
+.timing-lane{position:relative;height:16px;background:#160f1c;border:1px solid #946b8b;border-radius:4px;box-shadow:0 0 0 4px #211427b3}
+.timing-zone{position:absolute;inset:1px 39% 1px;background:#ffd297;border-radius:2px;box-shadow:0 0 16px #f6a25170}
+.timing-needle{position:absolute;top:-4px;bottom:-4px;left:0;width:4px;background:#fff6eb;border-radius:2px;box-shadow:0 0 7px #fff8c7;animation:timing-sweep 1.25s linear infinite alternate}
+@keyframes timing-sweep{from{left:0}to{left:calc(100% - 4px)}}
+.strike-feedback{position:absolute;z-index:1;top:17%;left:0;right:0;text-align:center;color:#ffdda3;font-weight:900;font-size:clamp(1.35rem,3vw,2.5rem);pointer-events:none;text-shadow:0 2px 3px #19051e,0 0 14px #cb7337;margin:0;opacity:0}
+.strike-feedback.show{animation:strike-feedback .72s ease-out both}
+@keyframes strike-feedback{0%{transform:translateY(9px) scale(.9);opacity:0}16%,60%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-12px);opacity:0}}
+.art.critical{animation:critical .23s ease-out}@keyframes critical{30%{filter:brightness(1.23);transform:scale(1.009)}}
+@media(max-width:850px){.art{aspect-ratio:1.14}.art[data-stage="0"],.art[data-stage="1"]{grid-row:1;height:clamp(228px,49vw,353px)}}
+@media(max-width:480px){.timing{bottom:55px}}
+@media(prefers-reduced-motion:reduce){.timing,.timing-help{display:none}.strike-feedback.show{opacity:1}}
+body,body:not(.warm),body.warm{background:var(--veil),url('yarn-background.jpg') center/cover fixed,#170e20}
+body{--veil:linear-gradient(135deg,#160e21b5,#1a1324a3 55%,#211226ad);--glass:#211729ac;--glass-inner:#c9a5e318;--glass-line:#e8c9f33d;--glass-shadow:#0d061a55}
+body.warm{--veil:linear-gradient(125deg,#fff3eb8a,#f6d4b68c);--glass:#fff0e4c7;--glass-inner:#ffffff4a;--glass-line:#fff8efb3;--glass-shadow:#653c512d}
+.top,.steps,.panel,.footer,.choice,.stat,.prompt,.chip,.ghost,.art-label,.art-foot,.thread-handle{border:1px solid var(--glass-line);background:var(--glass-inner);box-shadow:inset 0 1px #fff2,0 6px 18px var(--glass-shadow)}
+.top,.steps,.panel,.footer,.art-label,.art-foot,.thread-handle{background:var(--glass);backdrop-filter:blur(16px) saturate(125%)}
+.top,.steps,.panel,.footer{border-radius:16px}
+.top{margin-top:14px;padding-inline:clamp(10px,2.5vw,25px);height:72px}
+.panel{padding:clamp(18px,3vw,36px)}
+.steps{padding:11px 13px;margin-bottom:22px}
+.footer{margin-bottom:16px;padding:10px 14px}
+.layout{gap:clamp(14px,2.6vw,32px)}
+.brand-logo{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 0 9px #ffbe8670)}
+.top .brand{gap:9px}
+.art{border:1px solid #ecd1f673;box-shadow:0 22px 50px var(--glass-shadow),inset 0 0 0 4px #d8aef41a}
+.art-label,.art-foot,.thread-handle{--glass:#20142ad1;--glass-line:#eed3ff59}
+.thread-handle{color:#fff3e7}
+.choice[aria-pressed=true]{background:color-mix(in srgb,var(--glass-inner),var(--swatch) 24%)}
+.track,.timing-lane{background:#190f26a9;border:1px solid var(--glass-line)}
+.top-actions{align-items:center}
+@media(max-width:480px){.brand-logo{width:35px;height:35px}.top .brand{gap:5px;font-size:1.12rem}.top-actions{gap:4px}.top-actions .ghost{font-size:.78rem}.art-label,.art-foot{backdrop-filter:blur(8px)}}
+</style>
+</head>
+<body>
+<div class="frame">
+  <header class="top">
+    <div class="brand"><img class="brand-logo" src="unloop-logo.png" alt="" width="48" height="48">UNLOOP</div>
+    <div class="top-actions"><button class="ghost" id="sound" type="button" aria-pressed="false">소리 꺼짐</button><button class="ghost" id="restart" type="button" hidden>처음부터</button></div>
+  </header>
+  <ol class="steps" id="steps" aria-label="체험 순서"></ol>
+  <main class="layout">
+    <section class="panel" id="panel" aria-labelledby="scene-title"></section>
+    <div class="art" id="art">
+      <canvas id="canvas" width="640" height="600" role="img" aria-label="선택한 색으로 엮이는 감정 실타래"></canvas>
+      <p class="art-label" id="art-label"></p>
+      <button class="canvas-button" id="strike" type="button" hidden>실타래 치기</button>
+      <p class="strike-feedback" id="strike-feedback" aria-hidden="true"></p>
+      <div class="timing" id="timing" aria-hidden="true" hidden><div class="timing-lane"><span class="timing-zone"></span><span class="timing-needle" id="timing-needle"></span></div></div>
+      <div class="handles" id="handles" hidden></div>
+      <p class="art-foot" id="art-foot"></p>
+    </div>
+  </main>
+  <footer class="footer"><span>UNLOOP · 부스 체험 데모</span><span>응답은 이 화면에서만 사용됩니다.</span></footer>
+</div>
+<script src="audio.js"></script>
+<script>
+'use strict';
+
+const categories = [
+  { name:'인간관계', color:'#ef8b7b', feelings:['서운함','인정 욕구','분노'] },
+  { name:'진로·취업', color:'#8fbaff', feelings:['불안감','자신감 부족'] },
+  { name:'경제적 문제', color:'#ebc66c', feelings:['결핍감','불안감'] },
+  { name:'미래에 대한 고민', color:'#c3a0ed', feelings:['두려움','막막함'] },
+  { name:'타인과의 비교', color:'#9cce99', feelings:['비교심','인정 욕구'] },
+  { name:'일상과 무기력', color:'#bcbec5', feelings:['피로감','공허함'] }
+];
+const reflections = {
+  '서운함':['그때 어떤 말이나 반응을 기대했나요?','기대했던 말을 한 문장으로 적어 보기'],
+  '인정 욕구':['누구에게 어떤 마음을 알아주길 바랐나요?','이번 주 내가 해낸 일 하나를 떠올려 보기'],
+  '분노':['어떤 말이나 행동이 내 선을 넘었다고 느꼈나요?','다음에 지키고 싶은 선을 한 문장으로 정리해 보기'],
+  '불안감':['지금 걱정하는 일 중 오늘 할 수 있는 것은 무엇인가요?','오늘 할 수 있는 가장 작은 일 하나를 골라 보기'],
+  '자신감 부족':['최근에 작게라도 해낸 일은 무엇인가요?','최근에 스스로 해낸 일을 하나 적어 보기'],
+  '결핍감':['지금 내게 가장 필요하다고 느끼는 것은 무엇인가요?','지금 구할 수 있는 도움 하나를 찾아보기'],
+  '두려움':['실패할까 봐 미뤄 둔 일이 있나요?','미뤄 둔 일을 5분 안에 할 수 있는 크기로 나눠 보기'],
+  '막막함':['무엇부터 해야 할지 모르겠다면, 가장 먼저 묻고 싶은 것은 무엇인가요?','믿을 만한 사람에게 질문 하나를 건네 보기'],
+  '비교심':['다른 사람의 속도에서 잠시 눈을 떼면 내 기준은 무엇인가요?','나만의 기준 하나를 정해 보기'],
+  '피로감':['오늘 덜어 내거나 미뤄도 괜찮은 일이 있나요?','일정에서 잠깐 쉴 시간을 확보해 보기'],
+  '공허함':['최근에 잠시라도 마음이 편안했던 순간은 언제였나요?','마음을 편하게 해 준 활동을 짧게 다시 해 보기']
+};
+const stages = ['선택','엮기','부수기','발견','풀기','기록'];
+const measures = [['intensity','스트레스 강도'],['frequency','발생 빈도'],['impact','일상에 미치는 영향']];
+const maxDamage = 400;
+const normalDamage = 4;
+const perfectDamage = 5;
+const figureFrame = { x:156, y:92, size:328 };
+const figureImage = new Image();
+const get = id => document.getElementById(id);
+const panel = get('panel');
+const canvas = get('canvas');
+const ctx = canvas.getContext('2d');
+const art = get('art');
+const handles = get('handles');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let state;
+let animation = 0;
+let particles = [];
+let shards = [];
+let pieces = [];
+const tintedFigure = document.createElement('canvas');
+tintedFigure.width = tintedFigure.height = 512;
+let drag = null;
+
+function reset(focus = true) {
+  state = { stage:0, selected:new Set(), intensity:5, frequency:5, impact:5, before:5, after:5,
+    hits:0, damage:0, perfect:0, combo:0, lastHit:0, threads:[], answered:0, pending:false, feelings:[] };
+  particles = [];
+  shards = [];
+  pieces = makePieces();
+  drag = null;
+  show(0, focus);
+}
+
+function range(key,label) {
+  return `<div class="range"><label for="${key}">${label}<output id="${key}-value" for="${key}">${state[key]} / 10</output></label><input id="${key}" type="range" min="0" max="10" value="${state[key]}"></div>`;
+}
+
+function chips(labels) {
+  return `<div class="chips">${labels.map(label => `<span class="chip">${label}</span>`).join('')}</div>`;
+}
+
+function intro(title, copy) {
+  return `<p class="eyebrow">${String(state.stage+1).padStart(2,'0')} / ${stages[state.stage]}</p><h1 id="scene-title" class="heading" tabindex="-1">${title}</h1>${copy ? `<p class="intro">${copy}</p>` : ''}`;
+}
+
+function action(id, text, disabled = false) {
+  return `<button type="button" class="primary" id="${id}" ${disabled ? 'disabled' : ''}>${text}</button>`;
+}
+
+function show(stage, focus = true) {
+  state.stage = stage;
+  document.body.classList.toggle('warm', stage >= 4);
+  get('restart').hidden = stage === 0;
+  get('strike').hidden = stage !== 2;
+  get('strike').disabled = false;
+  get('strike-feedback').classList.remove('show');
+  get('timing').hidden = stage !== 2;
+  art.dataset.stage = stage;
+  art.classList.remove('impact','critical');
+  art.classList.toggle('active', stage === 2 || stage === 4);
+  get('steps').innerHTML = stages.map((name,i) => `<li ${i === stage ? 'aria-current="step"' : i < stage ? 'class="done"' : ''}><span aria-hidden="true">0${i+1}</span>${name}</li>`).join('');
+  handles.hidden = true;
+  handles.replaceChildren();
+  get('art-label').textContent = ['실타래 작업실','나의 감정 조각','실타래 파괴','실타래 안에 있던 나','마음의 매듭','나의 감정 조각'][stage];
+  canvas.setAttribute('aria-label',stage < 3 ? '선택한 색실로 엮인 웅크린 사람 모양의 실타래' : stage < 5 ? '실타래 속에서 드러난 웅크린 사람의 형상' : '부드럽게 펼쳐진 감정의 실');
+
+  if (stage === 0) {
+    panel.innerHTML = intro('마음의 매듭','요즘 내 마음을 무겁게 하는 일이 있나요? 부스에서 고른 색실이나 지금 마음에 가까운 주제를 선택하세요.') +
+      `<div class="choices" role="group" aria-label="스트레스 주제">${categories.map((item,i) => `<button type="button" class="choice" data-color="${i}" style="--swatch:${item.color}" aria-pressed="${state.selected.has(i)}"><span class="swatch" aria-hidden="true"></span>${item.name}<span class="check" aria-hidden="true">✓</span></button>`).join('')}</div><p class="compact">여러 색을 고를 수 있어요.</p><div class="actions">${action('next','내 실타래 만들기',!state.selected.size)}</div>`;
+  } else if (stage === 1) {
+    panel.innerHTML = intro('감정을 엮어 보기','그 일이 떠오를 때 얼마나 힘든가요? 강도, 빈도, 일상에 미치는 영향을 움직여 보면 요즘 내가 느끼는 부담이 실타래에 모습을 드러내요.') + measures.map(([key,label])=>range(key,label)).join('') +
+      range('before','지금 이 순간의 긴장감') + `<div class="actions"><button type="button" class="ghost" data-stage="0">색 다시 고르기</button>${action('next','실타래 완성하기')}</div>`;
+  } else if (stage === 2) {
+    panel.innerHTML = intro('실타래 부수기','실타래를 클릭하거나 터치하세요. 연달아 치면 콤보가 쌓여요.') +
+      `<div class="stats"><div class="stat">타격 횟수<strong id="hits">0</strong></div><div class="stat">콤보<strong id="combo">0</strong></div><div class="stat">완벽 타격<strong id="perfect">0</strong></div></div><div class="track" role="progressbar" id="progress" aria-label="실타래 파괴 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span style="width:0%"></span></div><p class="compact">파괴 진행 <strong id="damage-percent">0%</strong></p><p class="timing-help">표시가 금빛 구간에 들어올 때 치면 타격이 25% 더 강해요.</p><div class="prompt"><p id="break-line" aria-live="polite" style="margin:0">지금 나를 힘들게 하는 일을 떠올리며 실타래를 쳐 보세요.</p></div><div class="actions">${action('hit','실타래 치기')}</div>`;
+  } else if (stage === 3) {
+    panel.innerHTML = intro('실타래 안에 있던 나','실타래를 부수자 안에서 웅크린 사람이 나타났어요. 그 상황을 견디고 있던 나였어요.') +
+      `<div class="prompt"><p class="reflection-heading">그 일이 지나간 뒤에도, 내 안에는 무엇이 남아 있었을까요?</p><p style="margin:0">바깥의 상황이 스트레스를 일으킬 수 있어요. 그때 느낀 불안이나 서운함, 충족되지 않은 바람도 부담을 오래 끌고 갈 수 있고요.</p></div>${chips(state.threads.map(thread=>thread.name))}<div class="actions">${action('next','내 마음에 남은 실 살펴보기')}</div>`;
+  } else if (stage === 4) {
+    renderReflection();
+  } else {
+    const score = Math.round((state.intensity+state.frequency+state.impact)*100/30);
+    const topics = [...state.selected].map(index=>categories[index].name);
+    const step = state.feelings.length ? reflections[state.feelings[0]][1] : '마음이 무거워지는 순간과 그때 필요한 것을 한 문장으로 적어 보기';
+    const insight = state.feelings.length ? '나를 힘들게 한 상황에서 어떤 감정이 내 안에 남았는지 알아차렸어요. 비슷한 일이 다시 생기면, 그때 내게 무엇이 필요한지 한 번 물어보세요.' : '나를 힘들게 한 일을 떠올려 보세요. 그때 어떤 마음이 들었고, 내게 무엇이 필요했나요?';
+    panel.innerHTML = intro('나의 마음 기록','') + `<div class="prompt"><p class="reflection-heading">내가 알아차린 마음</p><p style="margin:0">${insight}</p></div><p class="report-label">체감 스트레스 지수</p><p class="score">${score} <small>/ 100</small></p>${chips(topics)}<div class="report-bars">${measures.map(([key,label])=>`<div class="report-bar"><span>${label}</span><div class="track" aria-hidden="true"><span style="width:${state[key]*10}%"></span></div><strong>${state[key]}/10</strong></div>`).join('')}</div><div class="stats"><div class="stat">체험 전 긴장감<strong>${state.before} / 10</strong></div><div class="stat">체험 후 긴장감<strong>${state.after} / 10</strong></div></div>` +
+      (state.feelings.length ? `<p class="compact">내 마음에 남은 감정</p>${chips(state.feelings)}` : '') +
+      `<div class="prompt"><p class="reflection-heading">오늘 해 볼 작은 한 가지</p><p style="margin:0">${step}</p></div><p class="compact">점수는 강도, 빈도, 일상에 미치는 영향에 대한 자가 응답을 평균한 체험용 지표입니다.</p><div class="actions">${action('again','다시 시작')}<button type="button" class="ghost" id="save">기록 이미지 저장</button></div>`;
+  }
+
+  updateArtLabels();
+  recolorFigure();
+  paint();
+  if (focus) {
+    if (stage === 2 && art.classList.contains('active')) get('strike').focus({preventScroll:true});
+    else get('scene-title').focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+}
+
+function renderReflection() {
+  const item = state.threads[state.answered];
+  panel.innerHTML = intro('한 가닥씩 풀어 보기',item ? '실을 끌거나 버튼을 눌러 한 가닥씩 풀어 보세요. 질문이 나오면 그 감정이 내가 겪은 일과 어떻게 이어지는지 떠올려 보세요.' : '실이 느슨해졌어요. 내가 느낀 감정과 필요한 것을 떠올리면서, 지금 이 순간의 긴장감을 남겨 보세요.') +
+    (item ? `<p class="compact" aria-live="polite">풀어낸 실 ${state.answered} / ${state.threads.length}</p>` + (state.pending ?
+      `<div class="prompt"><p class="reflection-heading">${item.name}</p><p>${reflections[item.name][0]}</p><div class="actions">${action('keep','마음에 남기기')}<button type="button" class="ghost" id="skip">건너뛰기</button></div></div>` : `<div class="actions">${action('untie',`${item.name} 실 풀기`)}</div>`) : range('after','지금 이 순간의 긴장감') + `<div class="actions">${action('next','내 마음 기록 보기')}</div>`);
+
+  handles.hidden = !item || state.pending;
+  handles.innerHTML = handles.hidden ? '' : `<button type="button" class="thread-handle" style="--swatch:${item.color};left:72%;top:56%" aria-label="${item.name} 실 풀기">${item.name}</button>`;
+}
+
+function updateArtLabels() {
+  const colors = palette();
+  const info = state.stage === 2 ? '클릭 · 터치' : state.stage === 4 ? '드래그 · 누르기' : '';
+  get('art-foot').innerHTML = colors.map(color=>`<i class="swatch" style="--swatch:${color}" aria-hidden="true"></i>`).join('') + `<span>${info}</span>`;
+}
+
+function palette() {
+  return state.selected.size ? [...state.selected].map(index=>categories[index].color) : ['#ef8b7b','#f4b47c','#d86d55'];
+}
+
+function prepareThreads() {
+  const topics = [...state.selected].map(index=>categories[index]);
+  const queue = topics.flatMap(topic=>topic.feelings.slice(0,1).map(name=>({name,color:topic.color})));
+  queue.push(...topics.flatMap(topic=>topic.feelings.slice(1).map(name=>({name,color:topic.color}))));
+  const seen = new Set();
+  state.threads = queue.filter(thread=>{
+    if (seen.has(thread.name)) return false;
+    seen.add(thread.name);
+    return true;
+  }).slice(0,Math.max(3,topics.length));
+}
+
+function advance() {
+  if (state.stage === 0 && state.selected.size) show(1);
+  else if (state.stage === 1) { prepareThreads(); show(2); }
+  else if (state.stage === 3) show(4);
+  else if (state.stage === 4 && state.answered === state.threads.length) show(5);
+}
+
+function untie() {
+  if (state.stage !== 4 || state.pending || state.answered >= state.threads.length) return;
+  state.pending = true;
+  drag = null;
+  renderReflection();
+  updateArtLabels();
+  paint();
+  get('keep').focus();
+  AudioEngine.effect('untie');
+}
+
+function answer(keep) {
+  if (!state.pending) return;
+  if (keep) state.feelings.push(state.threads[state.answered].name);
+  state.pending = false;
+  state.answered++;
+  renderReflection();
+  paint();
+  (get('untie') || get('after')).focus();
+}
+
+function hit(event) {
+  if (state.stage !== 2 || state.damage >= maxDamage) return;
+  const time = performance.now();
+  state.combo = state.hits > 0 && time-state.lastHit < 630 ? state.combo+1 : 1;
+  state.lastHit = time;
+  state.hits++;
+  const timing = get('timing-needle').getAnimations()[0]?.effect.getComputedTiming().progress;
+  const perfect = !reducedMotion.matches && timing >= .39 && timing <= .61;
+  const previous = state.damage/maxDamage*100;
+  state.damage = Math.min(maxDamage,state.damage+(perfect ? perfectDamage : normalDamage));
+  const percent = state.damage/maxDamage*100;
+  const wholePercent = Math.floor(percent);
+  if (perfect) state.perfect++;
+  get('perfect').textContent = state.perfect;
+  get('hits').textContent = state.hits;
+  get('combo').textContent = state.combo;
+  get('progress').setAttribute('aria-valuenow', wholePercent);
+  get('progress').firstElementChild.style.width = `${percent}%`;
+  get('damage-percent').textContent = `${wholePercent}%`;
+  if (previous < 30 && percent >= 30) get('break-line').textContent = '실이 흩어지니 답답함이 잠깐 가라앉는 것 같아요.';
+  if (previous < 60 && percent >= 60) get('break-line').textContent = '엇, 끊어진 실 사이에 아직 풀리지 않은 무언가가 보여요.';
+  if (previous < 85 && percent >= 85) get('break-line').textContent = '갈라진 실 아래에 웅크린 사람의 모습이 남아 있어요.';
+  AudioEngine.effect(perfect ? 'perfect' : 'hit');
+  const feedback = get('strike-feedback');
+  feedback.classList.remove('show');
+  feedback.textContent = perfect ? '완벽 타격' : state.combo >= 3 ? `${state.combo} 콤보` : '타격!';
+  if (!reducedMotion.matches) {
+    art.classList.remove('impact','critical');
+    void art.offsetWidth;
+    art.classList.add(perfect ? 'critical' : 'impact');
+  }
+  feedback.classList.add('show');
+  const rect = canvas.getBoundingClientRect();
+  const scale = Math.min(rect.width/canvas.width,rect.height/canvas.height);
+  const artLeft = rect.left+(rect.width-canvas.width*scale)/2;
+  const artTop = rect.top+(rect.height-canvas.height*scale)/2;
+  const onArt = event.currentTarget === get('strike') && event.detail > 0;
+  const origin = onArt ? [(event.clientX-artLeft)/scale,(event.clientY-artTop)/scale] : [320,264];
+  const impact = fracture(...origin);
+  burst(...impact,perfect);
+  if (state.damage === maxDamage) {
+    get('strike').disabled = true;
+    get('hit').disabled = true;
+    get('break-line').textContent = '마지막 실이 끊어졌어요.';
+    const round = state;
+    setTimeout(()=>{ if (state === round) show(3); },reducedMotion.matches ? 0 : 380);
+  }
+  paint();
+}
+
+panel.addEventListener('click',event=>{
+  const button = event.target.closest('button');
+  if (!button) return;
+  if (button.dataset.color !== undefined) {
+    const index = Number(button.dataset.color);
+    if (state.selected.has(index)) state.selected.delete(index); else state.selected.add(index);
+    button.setAttribute('aria-pressed',state.selected.has(index));
+    get('next').disabled = !state.selected.size;
+    updateArtLabels();
+    recolorFigure();
+    paint();
+  } else if (button.dataset.stage) show(Number(button.dataset.stage));
+  else if (button.id === 'next') advance();
+  else if (button.id === 'hit') hit(event);
+  else if (button.id === 'untie') untie();
+  else if (button.id === 'keep' || button.id === 'skip') answer(button.id === 'keep');
+  else if (button.id === 'again') reset();
+  else if (button.id === 'save') saveReport();
+});
+
+panel.addEventListener('input',event=>{
+  const slider = event.target;
+  if (slider.type !== 'range') return;
+  state[slider.id] = Number(slider.value);
+  get(`${slider.id}-value`).textContent = `${slider.value} / 10`;
+  recolorFigure();
+  paint();
+});
+
+get('strike').addEventListener('click',hit);
+get('restart').addEventListener('click',()=>reset());
+const soundButton = get('sound');
+soundButton.hidden = !AudioEngine.available;
+soundButton.addEventListener('click',async()=>{
+  soundButton.disabled = true;
+  const enabled = await AudioEngine.toggle();
+  soundButton.textContent = enabled ? '소리 켜짐' : '소리 꺼짐';
+  soundButton.setAttribute('aria-pressed',enabled);
+  soundButton.disabled = false;
+});
+document.addEventListener('click',event=>{
+  const button = event.target.closest('button');
+  if (button && !['sound','strike','hit','untie'].includes(button.id) && !button.classList.contains('thread-handle')) AudioEngine.effect('click');
+},true);
+
+handles.addEventListener('click',event=>{ if (event.target.closest('button')) untie(); });
+handles.addEventListener('pointerdown',event=>{
+  const button = event.target.closest('button');
+  if (!button || event.button !== 0) return;
+  drag = { id:event.pointerId, x:event.clientX, y:event.clientY, button };
+  button.setPointerCapture(event.pointerId);
+});
+handles.addEventListener('pointermove',event=>{
+  if (!drag || drag.id !== event.pointerId) return;
+  const x = event.clientX-drag.x;
+  const y = event.clientY-drag.y;
+  if (Math.hypot(x,y) >= 47) untie();
+  else drag.button.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+});
+function endDrag(event) {
+  if (!drag || drag.id !== event.pointerId) return;
+  drag.button.style.transform = '';
+  drag = null;
+}
+handles.addEventListener('pointerup',endDrag);
+handles.addEventListener('pointercancel',endDrag);
+
+function random(seed) {
+  let value = seed;
+  return () => {
+    value = (Math.imul(value,1664525)+1013904223) >>> 0;
+    return value/4294967296;
+  };
+}
+
+function drawGuide() {
+  ctx.save();
+  ctx.translate(320,300);
+  ctx.strokeStyle = state.stage >= 4 ? '#9a72584a' : '#cc9a6938';
+  ctx.lineWidth = 1;
+  for (const radius of [192,218,242]) {
+    ctx.beginPath();
+    ctx.setLineDash(radius === 218 ? [2,7] : []);
+    ctx.arc(0,0,radius,0,Math.PI*2);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  for (const [x,y] of [[0,-242],[242,0],[0,242],[-242,0]]) {
+    ctx.beginPath();ctx.moveTo(x-6,y);ctx.lineTo(x+6,y);ctx.moveTo(x,y-6);ctx.lineTo(x,y+6);ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function recolorFigure() {
+  if (!figureImage.complete || !figureImage.naturalWidth) return;
+  const colorContext = tintedFigure.getContext('2d');
+  const size = tintedFigure.width;
+  const colors = palette();
+  colorContext.clearRect(0,0,size,size);
+  colorContext.drawImage(figureImage,0,0,size,size);
+  colorContext.save();
+  colorContext.globalCompositeOperation = 'source-atop';
+  const tint = colorContext.createLinearGradient(0,0,size,size*.8);
+  colors.forEach((color,index)=>tint.addColorStop(colors.length === 1 ? 0 : index/(colors.length-1),color));
+  colorContext.globalAlpha = .32+state.intensity*.045;
+  colorContext.fillStyle = tint;
+  colorContext.fillRect(0,0,size,size);
+  colorContext.globalAlpha = .18+state.impact*.015;
+  colorContext.strokeStyle = '#241126';
+  colorContext.lineWidth = .8+state.intensity*.28;
+  for (let index=0; index<5+state.frequency*3; index++) {
+    const y = 17+index*size/(5+state.frequency*3);
+    colorContext.beginPath();
+    colorContext.moveTo(0,y);
+    colorContext.bezierCurveTo(150,y-86,325,y+68,size,y-36);
+    colorContext.stroke();
+  }
+  colorContext.restore();
+}
+
+function makePieces() {
+  // Approximate the visible silhouette so clicks snap to real cloth, including on a file:// URL.
+  const silhouette = [[.12,.89],[.15,.54],[.20,.40],[.34,.27],[.37,.14],[.47,.045],[.62,.035],[.71,.13],[.72,.26],[.69,.36],[.77,.43],[.76,.69],[.83,.83],[.93,.91],[.89,.97],[.57,.97],[.51,.88],[.45,.94],[.20,.96]];
+  const inSilhouette = (x,y)=>silhouette.reduce((inside,[ax,ay],index)=>{
+    const [bx,by] = silhouette[(index+1)%silhouette.length];
+    return ((ay>y)!==(by>y) && x<(bx-ax)*(y-ay)/(by-ay)+ax) ? !inside : inside;
+  },false);
+  const subdivisions = 14;
+  const scatter = random(528);
+  const grid = Array.from({length:subdivisions+1},(_,row)=>
+    Array.from({length:subdivisions+1},(_,column)=>[
+      figureFrame.x+(column+(scatter()-.5)*.5)*figureFrame.size/subdivisions,
+      figureFrame.y+(row+(scatter()-.5)*.5)*figureFrame.size/subdivisions
+    ]));
+  const result = [];
+  for (let row=0; row<subdivisions; row++) for (let column=0; column<subdivisions; column++) {
+    if (!inSilhouette((column+.5)/subdivisions,(row+.5)/subdivisions)) continue;
+    const vertices = [grid[row][column],grid[row][column+1],grid[row+1][column+1],grid[row+1][column]];
+    const x = vertices.reduce((sum,point)=>sum+point[0],0)/4;
+    const y = vertices.reduce((sum,point)=>sum+point[1],0)/4;
+    result.push({vertices,x,y,broken:false});
+  }
+  return result;
+}
+
+function tracePiece(piece) {
+  ctx.moveTo(...piece.vertices[0]);
+  piece.vertices.slice(1).forEach(point=>ctx.lineTo(...point));
+  ctx.closePath();
+}
+
+function fracture(x,y) {
+  const remaining = pieces.filter(piece=>!piece.broken);
+  const count = Math.max(0,Math.ceil(pieces.length*state.damage/maxDamage)-(pieces.length-remaining.length));
+  const closest = remaining.sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)).slice(0,count);
+  const origin = closest[0] ?? {x,y};
+  closest.forEach((piece,index)=>{
+    piece.broken = true;
+    if (reducedMotion.matches || !figureImage.naturalWidth) return;
+    const angle = index*2.4+piece.x*.1;
+    shards.push({piece,born:performance.now(),angle,dx:Math.cos(angle)*(70+index*10),dy:Math.sin(angle)*115-70});
+  });
+  return [origin.x,origin.y];
+}
+
+function drawWovenFigure() {
+  if (!figureImage.naturalWidth) { drawPerson(); return; }
+  const {x,y,size} = figureFrame;
+  ctx.save();
+  const glow = ctx.createRadialGradient(320,268,20,320,268,130+state.impact*9);
+  glow.addColorStop(0,palette()[0]+'46');
+  glow.addColorStop(1,'#0000');
+  ctx.fillStyle = glow;
+  ctx.fillRect(100,50,440,440);
+  ctx.shadowColor = palette()[0]+'87';
+  ctx.shadowBlur = 10+state.impact*1.6;
+  if (state.stage >= 3) {
+    ctx.drawImage(figureImage,x,y,size,size);
+  } else {
+    if (state.damage >= maxDamage*.3) {
+      ctx.globalAlpha = (state.damage/maxDamage-.25)*.9;
+      ctx.drawImage(figureImage,x,y,size,size);
+      ctx.globalAlpha = 1;
+    }
+    ctx.beginPath();
+    ctx.rect(x,y,size,size);
+    pieces.filter(piece=>piece.broken).forEach(tracePiece);
+    ctx.clip('evenodd');
+    ctx.drawImage(tintedFigure,x,y,size,size);
+  }
+  ctx.restore();
+}
+
+function drawShards(now) {
+  const {x,y,size} = figureFrame;
+  shards = shards.filter(shard=>now-shard.born<720);
+  for (const shard of shards) {
+    const progress = Math.max(0,now-shard.born)/720;
+    const {piece} = shard;
+    ctx.save();
+    ctx.translate(piece.x+shard.dx*progress,piece.y+shard.dy*progress+132*progress*progress);
+    ctx.rotate(shard.angle*progress*.24);
+    ctx.translate(-piece.x,-piece.y);
+    ctx.globalAlpha = 1-progress;
+    ctx.beginPath();
+    tracePiece(piece);
+    ctx.clip();
+    ctx.drawImage(tintedFigure,x,y,size,size);
+    ctx.restore();
+  }
+}
+
+function drawPerson() {
+  ctx.save();
+  ctx.translate(320,308);
+  const warm = state.stage >= 4;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  const variants = random(92);
+  for (let i=0;i<22;i++) {
+    const offset = i-10.5;
+    const shift = (variants()-.5)*15;
+    ctx.strokeStyle = warm ? '#824826' : '#efae84';
+    ctx.globalAlpha = .12+variants()*.55;
+    ctx.lineWidth = .7+variants()*.7;
+    ctx.beginPath();
+    ctx.ellipse(-19+offset*.47,-77+shift,34+offset*.43,28+offset*.37,-.36,0,Math.PI*2);
+    ctx.moveTo(-34+offset,-47);
+    ctx.bezierCurveTo(-88+offset,-40,-112+offset,32,-71+offset,68+shift);
+    ctx.bezierCurveTo(-38+offset,97,22+offset,89,65+offset,91+shift);
+    ctx.bezierCurveTo(101+offset,91,91+offset,66,62+offset,60+shift);
+    ctx.bezierCurveTo(50+offset,35,60+offset,-16,35+offset,-23+shift);
+    ctx.bezierCurveTo(15+offset,-30,2+offset,-6,-7+offset,26+shift);
+    ctx.moveTo(-54+offset,-30);
+    ctx.bezierCurveTo(-40+offset,10,-19+offset,27+shift,14+offset,27);
+    ctx.bezierCurveTo(33+offset,27,47+offset,5,39+offset,-10);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawLoose(target = ctx) {
+  const colors = state.threads.length ? state.threads.map(thread=>thread.color) : palette();
+  const revealed = state.stage === 3;
+  const free = state.stage === 5 ? 1 : (state.answered + Number(state.pending))/Math.max(1,state.threads.length);
+  target.save();
+  target.lineCap = 'round';
+  for (let i=0;i<36;i++) {
+    const y = 300+(i-17.5)*(1.5+free*2.7);
+    const spread = 110 + free*117;
+    target.strokeStyle = colors[i%colors.length];
+    target.globalAlpha = revealed ? .34 : .59;
+    target.lineWidth = i%5 === 0 ? 2.1 : 1;
+    target.beginPath();
+    target.moveTo(320-spread,y+59+Math.sin(i)*11);
+    target.bezierCurveTo(205,y-142+free*185,237,y+122-free*118,327,y+15);
+    target.bezierCurveTo(411,y-69+free*52,362+free*142,y-99,320+spread,y+Math.cos(i)*10);
+    target.stroke();
+  }
+  target.restore();
+}
+
+function burst(x,y,perfect) {
+  if (reducedMotion.matches) return;
+  const colors = palette();
+  const scatter = random(state.hits*841);
+  for (let i=0;i<(perfect ? 32 : 17);i++) {
+    const angle = scatter()*Math.PI*2;
+    const speed = 28+scatter()*(perfect ? 245 : 155);
+    particles.push({x,y,dx:Math.cos(angle)*speed,dy:Math.sin(angle)*speed,color:colors[i%colors.length],born:performance.now()});
+  }
+}
+
+function paint(now = performance.now()) {
+  cancelAnimationFrame(animation);
+  ctx.clearRect(0,0,640,600);
+  drawGuide();
+  if (state.stage < 5) drawWovenFigure();
+  if (state.stage >= 4) drawLoose();
+  drawShards(now);
+  particles = particles.filter(particle=>now-particle.born<560);
+  ctx.save();
+  for (const p of particles) {
+    const age = Math.max(0,now-p.born)/560;
+    const x = p.x+p.dx*age;
+    const y = p.y+p.dy*age+38*age*age;
+    ctx.strokeStyle = p.color;
+    ctx.globalAlpha = .95*(1-age);
+    ctx.lineWidth = 2;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+p.dx*.055,y+p.dy*.055);ctx.stroke();
+  }
+  ctx.restore();
+  if (particles.length || shards.length) animation = requestAnimationFrame(paint);
+}
+
+function saveReport() {
+  const card = document.createElement('canvas');
+  card.width = 1000;
+  card.height = 820;
+  const c = card.getContext('2d');
+  c.fillStyle = '#f4ebe0';
+  c.fillRect(0,0,card.width,card.height);
+  c.fillStyle = '#33241b';
+  c.font = '25px NeoDunggeunmo, monospace';
+  c.fillText('UNLOOP',70,75);
+  c.font = '43px NeoDunggeunmo, monospace';
+  c.fillText('나의 마음 기록',70,145);
+  const score = Math.round((state.intensity+state.frequency+state.impact)*100/30);
+  c.font = 'bold 46px Georgia, serif';
+  c.fillStyle = '#9b451f';
+  c.fillText(`${score} / 100`,70,215);
+  c.save();
+  c.translate(65,-20);
+  c.scale(1.36,1.36);
+  drawLoose(c);
+  c.restore();
+  c.fillStyle = '#33241b';
+  c.font = '24px "Pretendard Variable", sans-serif';
+  const topics = [...state.selected].map(index=>categories[index].name).join(' · ');
+  c.fillText(topics,70,575,860);
+  c.fillText(`강도 ${state.intensity}/10   빈도 ${state.frequency}/10   일상 영향 ${state.impact}/10`,70,627);
+  c.fillText(`긴장감  체험 전 ${state.before}/10   체험 후 ${state.after}/10`,70,677);
+  if (state.feelings.length) c.fillText(state.feelings.join(' · '),70,727,860);
+  c.font = '19px "Pretendard Variable", sans-serif';
+  c.fillStyle = '#614b3b';
+  c.fillText('체험용 자가 응답 기록',70,775);
+  const link = document.createElement('a');
+  link.download = 'unloop-record.png';
+  link.href = card.toDataURL('image/png');
+  link.click();
+}
+
+figureImage.addEventListener('load',()=>{ recolorFigure(); paint(); });
+figureImage.src = 'woven-figure.png';
+reset(false);
+</script>
+</body>
+</html>
