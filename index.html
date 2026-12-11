@@ -11,13 +11,13 @@
 <meta property="og:title" content="UNLOOP · 마음의 매듭">
 <meta property="og:description" content="색실을 엮고, 부수고, 풀어 보며 내 마음에 남은 감정을 알아차리는 게임.">
 <meta property="og:url" content="https://leejinho970715-star.github.io/UNLOOP-GAME/">
-<meta property="og:image" content="https://leejinho970715-star.github.io/UNLOOP-GAME/og-image.png">
+<meta property="og:image" content="https://leejinho970715-star.github.io/UNLOOP-GAME/og-image-red.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="여러 색의 실과 웅크린 실 인형이 들어간 UNLOOP 마음의 매듭 표지">
+<meta property="og:image:alt" content="빛이 번지는 붉은 실 매듭과 레드와인 색 실 인형이 담긴 UNLOOP 마음의 매듭 표지">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-red.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-red.png">
 <title>UNLOOP · 마음의 매듭</title>
 <style>
 @font-face{font-family:'NeoDunggeunmo';src:url('fonts/NeoDunggeunmo.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
@@ -95,12 +95,22 @@ body.report .art::before{background:radial-gradient(#768cad63 .8px,transparent .
 body.report .art-label,body.report .art-foot{--glass:#f5f9ffe6;--glass-line:#fff;color:#2e405c;text-shadow:none}
 body.report .art-foot{display:none}
 @media(max-width:480px){.route-gate{width:32px}.thread-handle.route-end{width:23px;height:23px}}
+.brand-logo{filter:drop-shadow(0 0 10px #ff456e8c)}
+.strike-feedback{left:50%;right:auto;top:38%;transform:translate(-50%,-50%);color:#ffe3e9;line-height:1;white-space:nowrap;text-shadow:0 2px 4px #260410,0 0 12px #e82755}
+.strike-feedback small{display:block;margin-top:6px;font-size:.37em;letter-spacing:.08em}
+.strike-feedback.perfect{color:#fff0c1;text-shadow:0 2px 4px #260410,0 0 13px #ff5f6e}
+@keyframes strike-feedback{0%{transform:translate(-50%,-26%) scale(.85);opacity:.16}18%,58%{transform:translate(-50%,-65%) scale(1);opacity:1}100%{transform:translate(-50%,-140%);opacity:0}}
+.score-hud{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:10px 13px;border:1px solid #e47f9266;border-radius:9px;background:#561b38a6;color:#ffeaf0}
+.score-hud strong{font:400 clamp(1.35rem,3vw,2rem)/1 'NeoDunggeunmo',monospace;font-variant-numeric:tabular-nums}
+.score-hud small{font-size:.78rem;color:#ffbfcd}
+body.report .score-hud{margin:13px 0 0;background:#f4e7ec;border-color:#d9b4c4;color:#66223e}
+body.report .score-hud small{color:#66223e}
 </style>
 </head>
 <body>
 <div class="frame">
   <header class="top">
-    <div class="brand"><img class="brand-logo" src="unloop-logo.png" alt="" width="48" height="48">UNLOOP</div>
+    <div class="brand"><img class="brand-logo" src="unloop-logo-red.png" alt="" width="48" height="48">UNLOOP</div>
     <div class="top-actions"><button class="ghost" id="sound" type="button" aria-pressed="false">소리 꺼짐</button><button class="ghost" id="restart" type="button" hidden>처음부터</button></div>
   </header>
   <ol class="steps" id="steps" aria-label="체험 순서"></ol>
@@ -123,12 +133,12 @@ body.report .art-foot{display:none}
 'use strict';
 
 const categories = [
-  { name:'인간관계', color:'#ef8b7b', feelings:['서운함','인정 욕구','분노'] },
-  { name:'진로·취업', color:'#8fbaff', feelings:['불안감','자신감 부족'] },
-  { name:'경제적 문제', color:'#ebc66c', feelings:['결핍감','불안감'] },
-  { name:'미래에 대한 고민', color:'#c3a0ed', feelings:['두려움','막막함'] },
-  { name:'타인과의 비교', color:'#9cce99', feelings:['비교심','인정 욕구'] },
-  { name:'일상과 무기력', color:'#bcbec5', feelings:['피로감','공허함'] }
+  { name:'인간관계', color:'#ffadb6', feelings:['서운함','인정 욕구','분노'] },
+  { name:'진로·취업', color:'#f87584', feelings:['불안감','자신감 부족'] },
+  { name:'경제적 문제', color:'#ed5259', feelings:['결핍감','불안감'] },
+  { name:'미래에 대한 고민', color:'#d95472', feelings:['두려움','막막함'] },
+  { name:'타인과의 비교', color:'#bd465b', feelings:['비교심','인정 욕구'] },
+  { name:'일상과 무기력', color:'#97354f', feelings:['피로감','공허함'] }
 ];
 const reflections = {
   '서운함':['그때 어떤 말이나 반응을 기대했나요?','기대했던 말을 한 문장으로 적어 보기'],
@@ -200,7 +210,7 @@ let route = null;
 
 function reset(focus = true) {
   state = { stage:0, selected:new Set(), intensity:5, frequency:5, impact:5, before:5, after:5,
-    hits:0, damage:0, perfect:0, combo:0, lastHit:0, revealStarted:null, threads:[], answered:0, pending:false, feelings:[] };
+    hits:0, damage:0, perfect:0, combo:0, lastHit:0, gameScore:0, revealStarted:null, threads:[], answered:0, pending:false, feelings:[] };
   particles = [];
   shards = [];
   pieces = makePieces();
@@ -233,7 +243,7 @@ function show(stage, focus = true) {
   get('restart').hidden = stage === 0;
   get('strike').hidden = stage !== 2;
   get('strike').disabled = false;
-  get('strike-feedback').classList.remove('show');
+  get('strike-feedback').classList.remove('show','perfect');
   get('timing').hidden = stage !== 2;
   art.dataset.stage = stage;
   art.classList.remove('impact','critical');
@@ -252,10 +262,11 @@ function show(stage, focus = true) {
       range('before','지금 이 순간의 긴장감') + `<div class="actions"><button type="button" class="ghost" data-stage="0">색 다시 고르기</button>${action('next','실타래 완성하기')}</div>`;
   } else if (stage === 2) {
     panel.innerHTML = intro('실타래 부수기','실타래를 클릭하거나 터치하세요. 연달아 치면 콤보가 쌓여요.') +
+      `<div class="score-hud"><div>게임 점수<br><strong id="game-score">0</strong></div><small id="last-score">일반 +10 · 완벽 +20</small></div>` +
       `<div class="stats"><div class="stat">타격 횟수<strong id="hits">0</strong></div><div class="stat">콤보<strong id="combo">0</strong></div><div class="stat">완벽 타격<strong id="perfect">0</strong></div></div><div class="track" role="progressbar" id="progress" aria-label="실타래 파괴 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span style="width:0%"></span></div><p class="compact">파괴 진행 <strong id="damage-percent">0%</strong></p><p class="timing-help">표시가 금빛 구간에 들어올 때 치면 타격이 25% 더 강해요.</p><div class="prompt"><p id="break-line" aria-live="polite" style="margin:0">지금 나를 힘들게 하는 일을 떠올리며 실타래를 쳐 보세요.</p></div><div class="actions">${action('hit','실타래 치기')}</div>`;
   } else if (stage === 3) {
     panel.innerHTML = intro('실타래 안에 있던 나','서 있던 실 인형이 부서지자, 그 안에서 무릎을 끌어안은 작은 실 인형이 나타났어요. 그 상황을 견디고 있던 나였어요.') +
-      `<div class="prompt"><p class="reflection-heading">그 일이 지나간 뒤에도, 내 안에는 무엇이 남아 있었을까요?</p><p style="margin:0">바깥의 상황이 스트레스를 일으킬 수 있어요. 그때 느낀 불안이나 서운함, 충족되지 않은 바람도 부담을 오래 끌고 갈 수 있고요.</p></div>${chips(state.threads.map(thread=>thread.name))}<div class="actions">${action('next','내 마음에 남은 실 살펴보기')}</div>`;
+      `<div class="prompt"><p class="reflection-heading">그 일이 지나간 뒤에도, 내 안에는 무엇이 남아 있었을까요?</p><p style="margin:0">바깥의 상황이 스트레스를 일으킬 수 있어요. 그때 느낀 불안이나 서운함, 충족되지 않은 바람도 부담을 오래 끌고 갈 수 있고요.</p></div>${chips(state.threads.map(thread=>thread.name))}<div class="score-hud"><span>최종 게임 점수</span><strong>${state.gameScore.toLocaleString('ko-KR')}</strong></div><div class="actions">${action('next','내 마음에 남은 실 살펴보기')}</div>`;
   } else if (stage === 4) {
     renderReflection();
   } else {
@@ -265,7 +276,7 @@ function show(stage, focus = true) {
     const insight = state.feelings.length ? '나를 힘들게 한 상황에서 어떤 감정이 내 안에 남았는지 알아차렸어요. 비슷한 일이 다시 생기면, 그때 내게 무엇이 필요한지 한 번 물어보세요.' : '나를 힘들게 한 일을 떠올려 보세요. 그때 어떤 마음이 들었고, 내게 무엇이 필요했나요?';
     panel.innerHTML = intro('나의 마음 기록','') + `<div class="prompt"><p class="reflection-heading">내가 알아차린 마음</p><p style="margin:0">${insight}</p></div><p class="report-label">체감 스트레스 지수</p><p class="score">${score} <small>/ 100</small></p>${chips(topics)}<div class="report-bars">${measures.map(([key,label])=>`<div class="report-bar"><span>${label}</span><div class="track" aria-hidden="true"><span style="width:${state[key]*10}%"></span></div><strong>${state[key]}/10</strong></div>`).join('')}</div><div class="stats"><div class="stat">체험 전 긴장감<strong>${state.before} / 10</strong></div><div class="stat">체험 후 긴장감<strong>${state.after} / 10</strong></div></div>` +
       (state.feelings.length ? `<p class="compact">내 마음에 남은 감정</p>${chips(state.feelings)}` : '') +
-      `<div class="prompt"><p class="reflection-heading">오늘 해 볼 작은 한 가지</p><p style="margin:0">${step}</p></div><p class="compact">점수는 강도, 빈도, 일상에 미치는 영향에 대한 자가 응답을 평균한 체험용 지표입니다.</p><div class="actions">${action('again','다시 시작')}<button type="button" class="ghost" id="save">기록 이미지 저장</button></div>`;
+      `<div class="prompt"><p class="reflection-heading">오늘 해 볼 작은 한 가지</p><p style="margin:0">${step}</p></div><p class="compact">체감 스트레스 지수는 강도, 빈도, 일상에 미치는 영향에 대한 자가 응답을 평균한 체험용 지표입니다.</p><div class="score-hud"><span>타격 게임 점수</span><strong>${state.gameScore.toLocaleString('ko-KR')}</strong></div><div class="actions">${action('again','다시 시작')}<button type="button" class="ghost" id="save">기록 이미지 저장</button></div>`;
   }
 
   updateArtLabels();
@@ -306,7 +317,7 @@ function updateArtLabels() {
 }
 
 function palette() {
-  return state.selected.size ? [...state.selected].map(index=>categories[index].color) : ['#ef8b7b','#f4b47c','#d86d55'];
+  return state.selected.size ? [...state.selected].map(index=>categories[index].color) : ['#ec697d','#ba3b56','#852943'];
 }
 
 function prepareThreads() {
@@ -358,6 +369,10 @@ function hit(event) {
   state.hits++;
   const timing = get('timing-needle').getAnimations()[0]?.effect.getComputedTiming().progress;
   const perfect = !reducedMotion.matches && timing >= .39 && timing <= .61;
+  const points = (perfect ? 20 : 10)+Math.min(5,state.combo-1)*2;
+  state.gameScore += points;
+  get('game-score').textContent = state.gameScore.toLocaleString('ko-KR');
+  get('last-score').textContent = `방금 +${points}${state.combo > 1 ? ' · 콤보 보너스' : ''}`;
   const previous = state.damage/maxDamage*100;
   state.damage = Math.min(maxDamage,state.damage+(perfect ? perfectDamage : normalDamage));
   const percent = state.damage/maxDamage*100;
@@ -373,15 +388,11 @@ function hit(event) {
   if (previous < 60 && percent >= 60) get('break-line').textContent = '엇, 끊어진 실 사이에 아직 풀리지 않은 무언가가 보여요.';
   if (previous < 85 && percent >= 85) get('break-line').textContent = '갈라진 실 사이로 작은 빛이 보여요. 안에 무엇이 있을까요?';
   AudioEngine.effect(perfect ? 'perfect' : 'hit');
-  const feedback = get('strike-feedback');
-  feedback.classList.remove('show');
-  feedback.textContent = perfect ? '완벽 타격' : state.combo >= 3 ? `${state.combo} 콤보` : '타격!';
   if (!reducedMotion.matches) {
     art.classList.remove('impact','critical');
     void art.offsetWidth;
     art.classList.add(perfect ? 'critical' : 'impact');
   }
-  feedback.classList.add('show');
   const rect = canvas.getBoundingClientRect();
   const scale = Math.min(rect.width/canvas.width,rect.height/canvas.height);
   const artLeft = rect.left+(rect.width-canvas.width*scale)/2;
@@ -389,6 +400,14 @@ function hit(event) {
   const onArt = event.currentTarget === get('strike') && event.detail > 0;
   const origin = onArt ? [(event.clientX-artLeft)/scale,(event.clientY-artTop)/scale] : [320,264];
   const impact = fracture(...origin);
+  const feedback = get('strike-feedback');
+  feedback.classList.remove('show');
+  feedback.classList.toggle('perfect',perfect);
+  feedback.style.left = Math.max(13,Math.min(87,(artLeft-rect.left+impact[0]*scale)/rect.width*100))+'%';
+  feedback.style.top = Math.max(18,Math.min(78,(artTop-rect.top+impact[1]*scale)/rect.height*100))+'%';
+  feedback.innerHTML = `+${points}${perfect ? '<small>완벽 타격</small>' : state.combo >= 3 ? `<small>${state.combo} 콤보</small>` : ''}`;
+  void feedback.offsetWidth;
+  feedback.classList.add('show');
   burst(...impact,perfect);
   if (state.damage === maxDamage) {
     state.revealStarted = time;
@@ -554,7 +573,7 @@ function recolorFigure() {
   colorContext.globalCompositeOperation = 'source-atop';
   const tint = colorContext.createLinearGradient(0,0,size,size*.8);
   colors.forEach((color,index)=>tint.addColorStop(colors.length === 1 ? 0 : index/(colors.length-1),color));
-  colorContext.globalAlpha = .32+state.intensity*.045;
+  colorContext.globalAlpha = .16+state.intensity*.019;
   colorContext.fillStyle = tint;
   colorContext.fillRect(0,0,size,size);
   colorContext.globalAlpha = .18+state.impact*.015;
@@ -652,7 +671,7 @@ function drawWovenFigure(now) {
   }
   const glow = ctx.createRadialGradient(320,268,20,320,268,130+state.impact*9);
   const lateStrike = state.stage === 2 && state.damage/maxDamage >= .85;
-  glow.addColorStop(0,lateStrike ? '#ffc47875' : palette()[0]+'46');
+  glow.addColorStop(0,lateStrike ? '#ff577a77' : palette()[0]+'46');
   glow.addColorStop(1,'#0000');
   ctx.fillStyle = glow;
   ctx.fillRect(100,50,440,440);
@@ -699,7 +718,7 @@ function drawPerson() {
   for (let i=0;i<22;i++) {
     const offset = i-10.5;
     const shift = (variants()-.5)*15;
-    ctx.strokeStyle = warm ? '#824826' : '#efae84';
+    ctx.strokeStyle = warm ? '#8e2948' : '#f58298';
     ctx.globalAlpha = .12+variants()*.55;
     ctx.lineWidth = .7+variants()*.7;
     ctx.beginPath();
@@ -718,7 +737,7 @@ function drawPerson() {
   ctx.restore();
 }
 
-const resultColors = ['#a84260','#315c99','#8a5807','#754da5','#327151','#545f74'];
+const resultColors = ['#a94960','#b0354d','#ab3339','#8f2f52','#a63c54','#672339'];
 const fullTurn = Math.PI*2;
 
 function strokeThread(target, pointAt, color, width, opacity) {
@@ -895,9 +914,14 @@ function saveReport() {
   c.font = '43px NeoDunggeunmo, monospace';
   c.fillText('나의 마음 기록',70,145);
   const score = Math.round((state.intensity+state.frequency+state.impact)*100/30);
+  c.font = '18px "Pretendard Variable", sans-serif';
+  c.fillText('체감 스트레스 지수',70,175);
+  c.fillText('타격 게임 점수',595,175);
   c.font = 'bold 46px Georgia, serif';
   c.fillStyle = '#354c80';
   c.fillText(`${score} / 100`,70,215);
+  c.fillStyle = '#8a2949';
+  c.fillText(state.gameScore.toLocaleString('ko-KR'),595,215);
   c.save();
   c.translate(228,137);
   c.scale(.85,.85);
@@ -921,8 +945,8 @@ function saveReport() {
 
 standingFigure.addEventListener('load',()=>{ recolorFigure(); paint(); });
 crouchedFigure.addEventListener('load',()=>paint());
-standingFigure.src = 'standing-figure.png';
-crouchedFigure.src = 'woven-figure.png';
+standingFigure.src = 'standing-figure-wine.png';
+crouchedFigure.src = 'woven-figure-wine.png';
 reset(false);
 </script>
 </body>
