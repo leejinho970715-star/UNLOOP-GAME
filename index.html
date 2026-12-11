@@ -176,8 +176,11 @@ const releaseLines = [
 ];
 const normalDamage = 4;
 const perfectDamage = 5;
-const figureFrame = { x:156, y:92, size:328 };
-const figureImage = new Image();
+const standingFrame = { x:108, y:24, size:424 };
+const crouchedFrame = { x:156, y:128, size:328 };
+const standingFigure = new Image();
+const crouchedFigure = new Image();
+const revealDuration = 380;
 const get = id => document.getElementById(id);
 const panel = get('panel');
 const canvas = get('canvas');
@@ -197,7 +200,7 @@ let route = null;
 
 function reset(focus = true) {
   state = { stage:0, selected:new Set(), intensity:5, frequency:5, impact:5, before:5, after:5,
-    hits:0, damage:0, perfect:0, combo:0, lastHit:0, threads:[], answered:0, pending:false, feelings:[] };
+    hits:0, damage:0, perfect:0, combo:0, lastHit:0, revealStarted:null, threads:[], answered:0, pending:false, feelings:[] };
   particles = [];
   shards = [];
   pieces = makePieces();
@@ -239,7 +242,7 @@ function show(stage, focus = true) {
   handles.hidden = true;
   handles.replaceChildren();
   get('art-label').textContent = ['실타래 작업실','나의 감정 조각','실타래 파괴','실타래 안에 있던 나','마음의 매듭','나의 감정 조각'][stage];
-  canvas.setAttribute('aria-label',stage < 3 ? '선택한 색실로 엮인 웅크린 사람 모양의 실타래' : stage < 5 ? '실타래 속에서 드러난 웅크린 사람의 형상' : '부드럽게 펼쳐진 감정의 실');
+  canvas.setAttribute('aria-label',stage < 3 ? '선택한 색실로 엮인 서 있는 사람 모양의 실타래' : stage < 5 ? '실타래 속에서 드러난 무릎을 끌어안고 웅크린 실 인형' : '부드럽게 펼쳐진 감정의 실');
 
   if (stage === 0) {
     panel.innerHTML = intro('마음의 매듭','요즘 내 마음을 무겁게 하는 일이 있나요? 부스에서 고른 색실이나 지금 마음에 가까운 주제를 선택하세요.') +
@@ -251,7 +254,7 @@ function show(stage, focus = true) {
     panel.innerHTML = intro('실타래 부수기','실타래를 클릭하거나 터치하세요. 연달아 치면 콤보가 쌓여요.') +
       `<div class="stats"><div class="stat">타격 횟수<strong id="hits">0</strong></div><div class="stat">콤보<strong id="combo">0</strong></div><div class="stat">완벽 타격<strong id="perfect">0</strong></div></div><div class="track" role="progressbar" id="progress" aria-label="실타래 파괴 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span style="width:0%"></span></div><p class="compact">파괴 진행 <strong id="damage-percent">0%</strong></p><p class="timing-help">표시가 금빛 구간에 들어올 때 치면 타격이 25% 더 강해요.</p><div class="prompt"><p id="break-line" aria-live="polite" style="margin:0">지금 나를 힘들게 하는 일을 떠올리며 실타래를 쳐 보세요.</p></div><div class="actions">${action('hit','실타래 치기')}</div>`;
   } else if (stage === 3) {
-    panel.innerHTML = intro('실타래 안에 있던 나','실타래를 부수자 안에서 웅크린 사람이 나타났어요. 그 상황을 견디고 있던 나였어요.') +
+    panel.innerHTML = intro('실타래 안에 있던 나','서 있던 실 인형이 부서지자, 그 안에서 무릎을 끌어안은 작은 실 인형이 나타났어요. 그 상황을 견디고 있던 나였어요.') +
       `<div class="prompt"><p class="reflection-heading">그 일이 지나간 뒤에도, 내 안에는 무엇이 남아 있었을까요?</p><p style="margin:0">바깥의 상황이 스트레스를 일으킬 수 있어요. 그때 느낀 불안이나 서운함, 충족되지 않은 바람도 부담을 오래 끌고 갈 수 있고요.</p></div>${chips(state.threads.map(thread=>thread.name))}<div class="actions">${action('next','내 마음에 남은 실 살펴보기')}</div>`;
   } else if (stage === 4) {
     renderReflection();
@@ -368,7 +371,7 @@ function hit(event) {
   get('damage-percent').textContent = `${wholePercent}%`;
   if (previous < 30 && percent >= 30) get('break-line').textContent = '실이 흩어지니 답답함이 잠깐 가라앉는 것 같아요.';
   if (previous < 60 && percent >= 60) get('break-line').textContent = '엇, 끊어진 실 사이에 아직 풀리지 않은 무언가가 보여요.';
-  if (previous < 85 && percent >= 85) get('break-line').textContent = '갈라진 실 아래에 웅크린 사람의 모습이 남아 있어요.';
+  if (previous < 85 && percent >= 85) get('break-line').textContent = '갈라진 실 사이로 작은 빛이 보여요. 안에 무엇이 있을까요?';
   AudioEngine.effect(perfect ? 'perfect' : 'hit');
   const feedback = get('strike-feedback');
   feedback.classList.remove('show');
@@ -388,11 +391,12 @@ function hit(event) {
   const impact = fracture(...origin);
   burst(...impact,perfect);
   if (state.damage === maxDamage) {
+    state.revealStarted = time;
     get('strike').disabled = true;
     get('hit').disabled = true;
     get('break-line').textContent = '마지막 실이 끊어졌어요.';
     const round = state;
-    setTimeout(()=>{ if (state === round) show(3); },reducedMotion.matches ? 0 : 380);
+    setTimeout(()=>{ if (state === round) show(3); },reducedMotion.matches ? 0 : revealDuration);
   }
   paint();
 }
@@ -540,12 +544,12 @@ function drawGuide() {
 }
 
 function recolorFigure() {
-  if (!figureImage.complete || !figureImage.naturalWidth) return;
+  if (!standingFigure.complete || !standingFigure.naturalWidth) return;
   const colorContext = tintedFigure.getContext('2d');
   const size = tintedFigure.width;
   const colors = palette();
   colorContext.clearRect(0,0,size,size);
-  colorContext.drawImage(figureImage,0,0,size,size);
+  colorContext.drawImage(standingFigure,0,0,size,size);
   colorContext.save();
   colorContext.globalCompositeOperation = 'source-atop';
   const tint = colorContext.createLinearGradient(0,0,size,size*.8);
@@ -567,22 +571,44 @@ function recolorFigure() {
 }
 
 function makePieces() {
-  // Approximate the visible silhouette so clicks snap to real cloth, including on a file:// URL.
-  const silhouette = [[.12,.89],[.15,.54],[.20,.40],[.34,.27],[.37,.14],[.47,.045],[.62,.035],[.71,.13],[.72,.26],[.69,.36],[.77,.43],[.76,.69],[.83,.83],[.93,.91],[.89,.97],[.57,.97],[.51,.88],[.45,.94],[.20,.96]];
-  const inSilhouette = (x,y)=>silhouette.reduce((inside,[ax,ay],index)=>{
-    const [bx,by] = silhouette[(index+1)%silhouette.length];
-    return ((ay>y)!==(by>y) && x<(bx-ax)*(y-ay)/(by-ay)+ax) ? !inside : inside;
-  },false);
-  const subdivisions = 14;
+  // Alpha coverage of the standing sprite, using the same seeded grid below.
+  // Baking coverage keeps local file playback from needing canvas pixel reads.
+  const silhouette = [
++    '000000000001110000000000',
+    '000000000011111000000000',
+    '000000000111111000000000',
+    '000000000111111000000000',
+    '000000000011111000000000',
+    '000000000011110000000000',
+    '000000000111111000000000',
+    '000000000111111000000000',
+    '000000001111111000000000',
+    '000000001111111100000000',
+    '000000001111111100000000',
+    '000000001111111100000000',
+    '000000001111111100000000',
+    '000000001111111100000000',
+    '000000001111111100000000',
+    '000000001111111100000000',
+    '000000000111111000000000',
+    '000000000111111000000000',
+    '000000000111111000000000',
+    '000000000111111000000000',
+    '000000000110111000000000',
+    '000000000110111000000000',
+    '000000000110111100000000',
+    '000000000110011100000000'
+  ];
+  const subdivisions = silhouette.length;
   const scatter = random(528);
   const grid = Array.from({length:subdivisions+1},(_,row)=>
     Array.from({length:subdivisions+1},(_,column)=>[
-      figureFrame.x+(column+(scatter()-.5)*.5)*figureFrame.size/subdivisions,
-      figureFrame.y+(row+(scatter()-.5)*.5)*figureFrame.size/subdivisions
+      standingFrame.x+(column+(scatter()-.5)*.5)*standingFrame.size/subdivisions,
+      standingFrame.y+(row+(scatter()-.5)*.5)*standingFrame.size/subdivisions
     ]));
   const result = [];
   for (let row=0; row<subdivisions; row++) for (let column=0; column<subdivisions; column++) {
-    if (!inSilhouette((column+.5)/subdivisions,(row+.5)/subdivisions)) continue;
+    if (silhouette[row][column] !== '1') continue;
     const vertices = [grid[row][column],grid[row][column+1],grid[row+1][column+1],grid[row+1][column]];
     const x = vertices.reduce((sum,point)=>sum+point[0],0)/4;
     const y = vertices.reduce((sum,point)=>sum+point[1],0)/4;
@@ -604,32 +630,37 @@ function fracture(x,y) {
   const origin = closest[0] ?? {x,y};
   closest.forEach((piece,index)=>{
     piece.broken = true;
-    if (reducedMotion.matches || !figureImage.naturalWidth) return;
+    if (reducedMotion.matches || !standingFigure.naturalWidth) return;
     const angle = index*2.4+piece.x*.1;
     shards.push({piece,born:performance.now(),angle,dx:Math.cos(angle)*(70+index*10),dy:Math.sin(angle)*115-70});
   });
   return [origin.x,origin.y];
 }
 
-function drawWovenFigure() {
-  if (!figureImage.naturalWidth) { drawPerson(); return; }
-  const {x,y,size} = figureFrame;
+function drawWovenFigure(now) {
+  const inner = state.stage >= 3 || state.revealStarted !== null;
+  const image = inner ? crouchedFigure : standingFigure;
+  if (!image.naturalWidth) {
+    if (inner) drawPerson();
+    return;
+  }
+  const {x,y,size} = inner ? crouchedFrame : standingFrame;
   ctx.save();
+  if (state.stage === 2 && inner && !reducedMotion.matches) {
+    const elapsed = Math.max(0,now-state.revealStarted);
+    ctx.globalAlpha = Math.min(1,elapsed/revealDuration);
+  }
   const glow = ctx.createRadialGradient(320,268,20,320,268,130+state.impact*9);
-  glow.addColorStop(0,palette()[0]+'46');
+  const lateStrike = state.stage === 2 && state.damage/maxDamage >= .85;
+  glow.addColorStop(0,lateStrike ? '#ffc47875' : palette()[0]+'46');
   glow.addColorStop(1,'#0000');
   ctx.fillStyle = glow;
   ctx.fillRect(100,50,440,440);
   ctx.shadowColor = palette()[0]+'87';
   ctx.shadowBlur = 10+state.impact*1.6;
-  if (state.stage >= 3) {
-    ctx.drawImage(figureImage,x,y,size,size);
+  if (inner) {
+    ctx.drawImage(crouchedFigure,x,y,size,size);
   } else {
-    if (state.damage >= maxDamage*.3) {
-      ctx.globalAlpha = (state.damage/maxDamage-.25)*.9;
-      ctx.drawImage(figureImage,x,y,size,size);
-      ctx.globalAlpha = 1;
-    }
     ctx.beginPath();
     ctx.rect(x,y,size,size);
     pieces.filter(piece=>piece.broken).forEach(tracePiece);
@@ -640,7 +671,7 @@ function drawWovenFigure() {
 }
 
 function drawShards(now) {
-  const {x,y,size} = figureFrame;
+  const {x,y,size} = standingFrame;
   shards = shards.filter(shard=>now-shard.born<720);
   for (const shard of shards) {
     const progress = Math.max(0,now-shard.born)/720;
@@ -817,11 +848,11 @@ function paint(now = performance.now()) {
   }
   ctx.clearRect(0,0,640,600);
   drawGuide();
-  if (state.stage < 4) drawWovenFigure();
+  if (state.stage < 4) drawWovenFigure(now);
   if (state.stage === 4) {
     ctx.save();
     ctx.globalAlpha = route || state.pending ? .31 : .78;
-    drawWovenFigure();
+    drawWovenFigure(now);
     ctx.restore();
     if (route) drawThreadRoute(releaseProgress(now));
     else if (state.pending) drawEmotion(state.threads[state.answered],5);
@@ -848,7 +879,7 @@ function paint(now = performance.now()) {
     ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+p.dx*.055,y+p.dy*.055);ctx.stroke();
   }
   ctx.restore();
-  if (particles.length || shards.length || route?.transition) animation = requestAnimationFrame(paint);
+  if (particles.length || shards.length || route?.transition || (state.stage===2 && state.revealStarted!==null && now-state.revealStarted<revealDuration)) animation = requestAnimationFrame(paint);
 }
 
 function saveReport() {
@@ -888,8 +919,10 @@ function saveReport() {
   link.click();
 }
 
-figureImage.addEventListener('load',()=>{ recolorFigure(); paint(); });
-figureImage.src = 'woven-figure.png';
+standingFigure.addEventListener('load',()=>{ recolorFigure(); paint(); });
+crouchedFigure.addEventListener('load',()=>paint());
+standingFigure.src = 'standing-figure.png';
+crouchedFigure.src = 'woven-figure.png';
 reset(false);
 </script>
 </body>
