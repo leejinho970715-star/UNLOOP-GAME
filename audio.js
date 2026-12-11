@@ -35,7 +35,7 @@ const AudioEngine = (() => {
           tone(frequency,frequency,2.65,'sine',next,.25,music);
         });
         pattern.forEach((index,i)=>{
-          const lifted = document.body.classList.contains('warm') && i%4===2;
+          const lifted = Number(document.body.dataset.stage) >= 4 && i%4===2;
           const frequency = hz(chord[index]+(lifted ? 12 : 0));
           tone(frequency,frequency,.6,i%4===0?'triangle':'sine',next+i*measure/8,.16,music);
         });
