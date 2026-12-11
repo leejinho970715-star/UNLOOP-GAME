@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#170e20">
 <meta name="description" content="색실을 엮고, 부수고, 풀어 보며 내 마음에 남은 감정을 알아차리는 게임.">
 <meta property="og:type" content="website">
@@ -130,6 +130,94 @@ body[data-stage="5"] .score-hud{margin:13px 0 0}
 .primary:disabled{opacity:.63;box-shadow:0 3px 0 #3c1025}
 .thread-handle.route-end{background:radial-gradient(circle at 35% 25%,#fff2ec,var(--swatch) 44%,#742641);box-shadow:0 0 0 3px #3d1832,0 2px 0 4px #210e20,0 0 22px var(--swatch)}
 .thread-handle.route-end:active{scale:.93}
+.frame{
+  --hud-edge:#c2779594;--hud-glint:#fca8c4;
+  --hud-corner:linear-gradient(var(--hud-glint),var(--hud-glint));
+}
+.top,.steps,.panel,.footer,.art,.prompt,.stat,.score-hud,.chip,.art-label,.art-foot{
+  border:1px solid var(--hud-edge);border-radius:8px;
+  box-shadow:inset 0 1px #e4a1c44a,inset 0 -2px #1c091dab,0 5px 0 #160916b0,0 12px 26px var(--glass-shadow)
+}
+.top,.steps,.panel,.footer{
+  background:linear-gradient(155deg,#572139eb 0%,#2e1424ec 32%,#220f20e6 100%);
+  background-clip:padding-box;
+  backdrop-filter:blur(15px) saturate(126%)
+}
+.top,.panel,.art{position:relative}
+.art{width:100%;min-width:0}
+.top::after,.panel::after,.art::after{
+  content:'';position:absolute;inset:5px;pointer-events:none;z-index:1;
+  background:
+    var(--hud-corner) left top/16px 2px no-repeat,var(--hud-corner) left top/2px 9px no-repeat,
+    var(--hud-corner) right top/16px 2px no-repeat,var(--hud-corner) right top/2px 9px no-repeat,
+    var(--hud-corner) left bottom/16px 2px no-repeat,var(--hud-corner) left bottom/2px 9px no-repeat,
+    var(--hud-corner) right bottom/16px 2px no-repeat,var(--hud-corner) right bottom/2px 9px no-repeat;
+  opacity:.74
+}
+.prompt,.stat,.score-hud,.art-label,.art-foot,.chip{
+  background:linear-gradient(155deg,#633044a9,#33182adc 60%,#291527ed);
+  box-shadow:inset 0 1px #f6b2cf30,inset 0 -2px #19081882,0 3px 0 #1d0a18b5
+}
+.prompt{border-inline-start:3px solid #cd789e}
+.score-hud{border-inline-start:3px solid #f1a4ba}
+.steps li{border-top-color:#a86c898c}
+.steps li[aria-current]{border-top-color:#ffafc4;text-shadow:0 0 9px #ff72977a}
+.art-label,.art-foot{z-index:2}
+.canvas-button,.thread-handle{-webkit-tap-highlight-color:transparent}
+.art-foot .art-instruction{margin-left:auto}
+.touch-hud{display:none;margin-left:auto;font-size:.78rem;letter-spacing:0;line-height:1.3}
+.touch-hud b{color:#ffbccd;font-variant-numeric:tabular-nums}
+.stats>.stat{min-width:0}
+.thread-handle.route-end{
+  width:48px;height:48px;border:0;background:none;box-shadow:none;touch-action:none;user-select:none;
+}
+.thread-handle.route-end::before{
+  inset:11px;border:3px solid #fff1e0;pointer-events:none;
+  background:radial-gradient(circle at 35% 25%,#fff2ec,var(--swatch) 44%,#742641);
+  box-shadow:0 0 0 3px #3d1832,0 2px 0 4px #210e20,0 0 22px var(--swatch)
+}
+.handles.finishing{opacity:0}
+.thread-token{top:calc(100% - 4px)}
+@media(max-width:1100px){
+  .frame{width:auto;margin-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+  .top{margin-top:max(12px,env(safe-area-inset-top))}
+  .footer{margin-bottom:max(16px,env(safe-area-inset-bottom))}
+  .layout{min-width:0}
+}
+@media(max-width:760px),(max-width:1100px) and (orientation:portrait){
+  body{background-attachment:scroll}
+  .top{height:60px}
+  .steps{margin:12px 0 16px}
+  .layout{grid-template-columns:minmax(0,1fr);gap:14px}
+  .panel{padding:clamp(16px,3vw,27px)}
+  .art{aspect-ratio:auto;max-height:none;height:clamp(265px,49svh,515px)}
+  .art[data-stage="0"],.art[data-stage="1"]{height:clamp(210px,32svh,340px)}
+  .art[data-stage="2"],.art[data-stage="4"]{grid-row:1}
+  .art[data-stage="3"],.art[data-stage="5"]{height:clamp(240px,42svh,445px)}
+  .art[data-stage="2"] .art-instruction{display:none}
+  .touch-hud{display:block}
+  .art-foot .swatch:nth-child(n+5){display:none}
+  .timing{bottom:60px}
+  .range input{height:38px;touch-action:pan-y}
+}
+@media(min-width:761px) and (max-width:1100px) and (orientation:landscape){
+  .top{height:58px}
+  .steps{margin:12px 0 16px}
+  .layout{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:16px;align-items:start}
+  .panel{padding:20px}
+  .art,.art.active,.art[data-stage="0"],.art[data-stage="1"]{grid-row:auto;max-height:none;height:clamp(310px,calc(100svh - 146px),550px)}
+  .heading{font-size:clamp(2.15rem,4.15vw,3.5rem)}
+  .range input{height:36px;touch-action:pan-y}
+}
+@media(max-width:420px){
+  .frame{margin-inline:max(11px,env(safe-area-inset-left)) max(11px,env(safe-area-inset-right))}
+  .top .brand{letter-spacing:.085em}
+  .stats{gap:6px}
+  .stat{padding-inline:8px;font-size:.79rem}
+  .stat strong{font-size:1.45rem}
+  .art-foot .swatch:nth-child(n+4){display:none}
+  .art-foot{padding-inline:8px}
+}
 </style>
 </head>
 <body>
@@ -321,6 +409,7 @@ function renderReflection() {
 
   route = null;
   handles.hidden = !item || state.pending;
+  handles.classList.remove('finishing');
   handles.replaceChildren();
   if (handles.hidden) return;
   const points = threadRoutes[state.answered % threadRoutes.length];
@@ -337,7 +426,10 @@ function routePosition([x,y]) {
 function updateArtLabels() {
   const colors = palette();
   const info = state.stage === 2 ? '클릭 · 터치' : state.stage === 4 && route ? '당겨서 다섯 가닥 풀기' : '';
-  get('art-foot').innerHTML = colors.map(color=>`<i class="swatch" style="--swatch:${color}" aria-hidden="true"></i>`).join('') + `<span>${info}</span>`;
+  const touchHud = state.stage === 2
+    ? '<span class="touch-hud" aria-hidden="true">점수 <b id="touch-score">0</b> · 파괴 <b id="touch-damage">0%</b></span>'
+    : '';
+  get('art-foot').innerHTML = colors.map(color=>`<i class="swatch" style="--swatch:${color}" aria-hidden="true"></i>`).join('') + `<span class="art-instruction">${info}</span>${touchHud}`;
 }
 
 function palette() {
@@ -370,7 +462,10 @@ function untie() {
   renderReflection();
   updateArtLabels();
   paint();
-  get('keep').focus({preventScroll:false});
+  const keep = get('keep');
+  keep.focus({preventScroll:true});
+  const bounds = keep.getBoundingClientRect();
+  if (bounds.bottom > window.innerHeight-24 || bounds.top < 24) keep.scrollIntoView({block:'center',behavior:'instant'});
   AudioEngine.effect('untie');
 }
 
@@ -408,6 +503,8 @@ function hit(event) {
   get('progress').setAttribute('aria-valuenow', wholePercent);
   get('progress').firstElementChild.style.width = `${percent}%`;
   get('damage-percent').textContent = `${wholePercent}%`;
+  get('touch-score').textContent = get('game-score').textContent;
+  get('touch-damage').textContent = get('damage-percent').textContent;
   if (previous < 30 && percent >= 30) get('break-line').textContent = '실이 흩어지니 답답함이 잠깐 가라앉는 것 같아요.';
   if (previous < 60 && percent >= 60) get('break-line').textContent = '엇, 끊어진 실 사이에 아직 풀리지 않은 무언가가 보여요.';
   if (previous < 85 && percent >= 85) get('break-line').textContent = '갈라진 실 사이로 작은 빛이 보여요. 안에 무엇이 있을까요?';
@@ -464,6 +561,29 @@ panel.addEventListener('click',event=>{
   else if (button.id === 'save') saveReport();
 });
 
+// Preserve a deliberate tap after a captured drag when the browser suppresses
+// its synthetic click. Native mouse, keyboard and assistive clicks still work.
+let reflectionTap = null;
+panel.addEventListener('pointerdown',event=>{
+  const button = event.target.closest('#keep, #skip');
+  if (button && event.pointerType === 'touch' && event.isPrimary) {
+    reflectionTap = {button,id:event.pointerId,x:event.clientX,y:event.clientY};
+  }
+});
+panel.addEventListener('pointercancel',event=>{
+  if (reflectionTap?.id === event.pointerId) reflectionTap = null;
+});
+panel.addEventListener('pointerup',event=>{
+  const tap = reflectionTap;
+  if (tap?.id !== event.pointerId) return;
+  reflectionTap = null;
+  if (Math.hypot(tap.x-event.clientX,tap.y-event.clientY)>12 ||
+      !tap.button.contains(document.elementFromPoint(event.clientX,event.clientY))) return;
+  requestAnimationFrame(()=>{
+    if (tap.button.isConnected) tap.button.click();
+  });
+});
+
 panel.addEventListener('input',event=>{
   const slider = event.target;
   if (slider.type !== 'range') return;
@@ -498,11 +618,21 @@ handles.addEventListener('pointerdown',event=>{
 handles.addEventListener('pointermove',event=>{
   if (drag !== event.pointerId) return;
   const rect = handles.getBoundingClientRect();
-  moveThread([(event.clientX-rect.left)/rect.width*640,(event.clientY-rect.top)/rect.height*600]);
+  const width = 640/rect.width;
+  const height = 600/rect.height;
+  const touchRadius = event.pointerType === 'touch' ? [Math.max(28,19*width),Math.max(28,19*height)] : undefined;
+  moveThread([(event.clientX-rect.left)*width,(event.clientY-rect.top)*height],touchRadius);
 });
 function endDrag(event) {
   if (drag !== event.pointerId) return;
   drag = null;
+  if (route.gate === route.points.length-1) {
+    if (!route.transition) {
+      const completed = route;
+      requestAnimationFrame(()=>{ if (route === completed) untie(); });
+    }
+    return;
+  }
   placeThread(route.points[route.gate]);
   paint();
 }
@@ -532,25 +662,24 @@ function releaseProgress(now) {
   return from+(route.gate-from)*(1-(1-time)**3);
 }
 
-function moveThread(point) {
+function moveThread(point, [radiusX,radiusY] = [28,28]) {
   if (route.gate === route.points.length-1) return;
   const target = route.points[route.gate+1];
   placeThread(point);
-  if (Math.hypot(route.point[0]-target[0],route.point[1]-target[1]) <= 28) {
+  if (Math.hypot((route.point[0]-target[0])/radiusX,(route.point[1]-target[1])/radiusY) <= 1) {
     const now = performance.now();
     const from = releaseProgress(now);
     const index = route.gate;
     route.gate++;
     const finished = route.gate === route.points.length-1;
-    if (finished && reducedMotion.matches) { untie(); return; }
     if (!reducedMotion.matches) route.transition = {from,start:now,duration:finished ? 880 : 310};
     const gates = handles.querySelectorAll('.route-gate');
     gates[index].classList.replace('next','passed');
     gates[index].textContent = '✓';
     if (finished) {
-      drag = null;
-      handles.hidden = true;
+      handles.classList.add('finishing');
       get('route-note').textContent = '다섯 가닥이 풀렸어요. 이 감정은 어떤 모양일까요?';
+      if (drag === null && !route.transition) { untie(); return; }
     } else {
       gates[index+1].classList.add('next');
       get('route-note').textContent = releaseLines[route.gate];
@@ -886,7 +1015,7 @@ function paint(now = performance.now()) {
   const transition = route?.transition;
   if (transition && now>=transition.start+transition.duration) {
     route.transition = null;
-    if (route.gate===route.points.length-1) { untie(); return; }
+    if (route.gate===route.points.length-1 && drag===null) { untie(); return; }
   }
   ctx.clearRect(0,0,640,600);
   drawGuide();
